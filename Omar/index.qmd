@@ -1,0 +1,100 @@
+---
+title: "Can student housing demand predict next year's rent?"
+subtitle: "A historical analysis of California college towns"
+author: "Omar Mohamed"
+---
+
+## Summary
+
+The student demand ratio did not improve next-year rental price predictions in the historical regression experiment. On the 2024 predictor-year test set (predicting 2025 rent), a model using current rent alone achieved a mean absolute error (MAE) of $55.04 per month, compared with $57.91 when the student demand ratio was added and $569.65 when the ratio was used alone. The persistence baseline achieved $66.94. On the earlier validation set, persistence performed best. These results are preliminary and do not establish that student demand has no effect on rent.
+
+## Research question
+
+Can the percentage of housing rented by students living off-campus predict rental prices in a college town? To make this question measurable using available data, I operationalize student housing demand as the estimated number of off-campus or commuting undergraduate students per renter-occupied housing unit. I examine whether that ratio in year *t* helps predict monthly rent in year *t + 1*, and whether it provides information beyond current rent.
+
+This question contributes to the group's investigation of the economics of California college towns by evaluating a potential indicator of future housing costs.
+
+## Data
+
+The historical modeling dataset contains 18 city-year observations from 2021–2024 across Berkeley, Chico, Davis, San Luis Obispo and Santa Cruz. Davis appears only in 2023 and 2024; the other cities appear in all four predictor years.
+
+| Source | Variable | Purpose |
+|---|---|---|
+| IPEDS | Undergraduate enrollment | Estimate student population |
+| University Common Data Sets (section F1) | Off-campus or commuting percentage | Estimate off-campus student count |
+| Census ACS five-year estimates, B25003 | Renter-occupied housing units | Approximate rental housing supply |
+| Zillow | Monthly rent estimates | Current rent and next-year target |
+
+The ACS denominator is from the preceding year. The cleaned data and CDS source locations are retained in the [cleaned modeling dataset](data/modeling_data.csv). Some historical source files were reconstructed from previously verified terminal output rather than recovered as original raw downloads; see [reconstruction notes](data/RECONSTRUCTED_FILES.txt).
+
+## Methods
+
+The student demand ratio is calculated as:
+
+$$
+D_t = \frac{E_t \times (P_t / 100)}{H_{t-1}}
+$$
+
+where $E_t$ is undergraduate enrollment, $P_t$ is the off-campus or commuting percentage, and $H_{t-1}$ is the preceding year's renter-occupied housing units. For example, a ratio of 0.9 means an estimated 0.9 off-campus or commuting undergraduates per renter-occupied unit. It is not the fraction of units actually rented by students, and values can exceed one.
+
+I joined the student and housing data with the historical rental data by city and year. I compared four approaches:
+
+- **Persistence baseline:** predict next year's rent using current rent unchanged.
+- **Rent-only linear regression:** use current rent as the predictor.
+- **Demand-only linear regression:** use the student demand ratio as the predictor.
+- **Combined linear regression:** use both current rent and the student demand ratio.
+
+The regression pipeline fits standardization and the model using training data only. The [analysis script](scripts/analyze.py) reproduces the comparisons from the included cleaned data.
+
+## Evaluation
+
+I used chronological splits to reflect the forecasting question rather than randomly mixing years.
+
+| Stage | Training predictor years | Holdout predictor year | Target year | Holdout rows |
+|---|---|---|---|---:|
+| Validation | 2021–2022 | 2023 | 2024 | 5 |
+| Test | 2021–2023 | 2024 | 2025 | 5 |
+
+MAE measures the average absolute error in dollars per month. RMSE gives greater weight to larger errors. Lower values are better for both metrics. These are historical backtests, not prospective forecasts; actual source release dates have not yet been audited.
+
+## Findings
+
+![Student demand ratio versus next-year monthly rent, by city.](figures/demand-rent.png)
+
+The pooled Pearson correlation between the student demand ratio and next-year rent is approximately 0.27. This is a weak positive linear association across the available city-year observations, not evidence of causation.
+
+| Model | Validation MAE | Validation RMSE | Test MAE | Test RMSE |
+|---|---:|---:|---:|---:|
+| Persistence | 67.21 | 83.85 | 66.94 | 75.26 |
+| Rent-only | 87.00 | 101.44 | 55.04 | 63.52 |
+| Demand-only | 529.84 | 645.49 | 569.65 | 617.06 |
+| Combined | 97.36 | 112.59 | 57.91 | 65.78 |
+
+All errors are in dollars per month.
+
+![Mean absolute error across the historical validation and test sets.](figures/model-errors.png)
+
+The demand-only model had substantially larger errors than the alternatives. Adding demand to current rent also increased MAE and RMSE in both holdouts relative to rent-only regression. Although rent-only regression outperformed persistence on the test set, persistence was stronger on the validation set. Because the validation winner differs from the test winner, the test results should be treated as a comparison rather than used to retrospectively select a model and claim an unbiased estimate of its performance.
+
+## Limitations
+
+- The ratio measures potential demand, not observed student occupancy. Students can commute from outside the city or share a unit.
+- Only 18 observations and five cities are available, with five observations per holdout. Repeated observations within cities are not independent.
+- ACS five-year estimates smooth changes over time; geography and release dates may not align perfectly with university and rent data.
+- Some historical ACS and IPEDS inputs were reconstructed. The original source files and the CDS reporting-year ambiguity documented for Cal Poly should be verified before final submission.
+- Current rent captures persistent differences between cities, while omitted factors such as housing construction, income and local economic conditions may also matter.
+
+## Discussion and next steps
+
+The current evidence does not support using the student demand ratio as a standalone predictor of next-year rent levels. The ratio may nevertheless be useful for studying within-city rent changes rather than differences in absolute rent across cities. A next step is to test whether changes in the ratio predict rent growth, expand the historical dataset where possible, and evaluate all alternatives against appropriate baselines using chronological validation. These are proposed analyses, not completed findings.
+
+## References and tools
+
+- [IPEDS data](https://nces.ed.gov/ipeds/use-the-data)
+- University Common Data Sets, section F1; [source inventory](data/housing_percentages_sources.csv).
+- [U.S. Census ACS data](https://data.census.gov/), table B25003.
+- [Zillow Research data](https://www.zillow.com/research/data/).
+- Python, pandas, NumPy, scikit-learn, Matplotlib, Jupyter/Google Colab and Quarto.
+- ChatGPT assisted with drafting this report, reconstructing documented project materials and preparing the website and analysis comparison. The author should verify all results and adapt the disclosure to course requirements.
+
+Supporting materials: [historical analysis notebook](explorations/historical-analysis.ipynb), [modeling dataset](data/modeling_data.csv), [model scores](data/model_scores.csv).

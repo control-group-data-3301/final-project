@@ -1,0 +1,26 @@
+---
+title: "Does current university cost burden predict next year’s burden at California public universities?"
+author: "Rayan Tahir"
+---
+
+This page is reserved for Rayan’s individual research report.
+
+## Summary
+
+## Research question
+
+Does current university cost burden predict next year’s burden at California public universities?
+
+## Data
+
+## Methods
+
+## Evaluation
+
+## Findings
+
+## Limitations
+
+## Discussion and next steps
+
+## References and tools

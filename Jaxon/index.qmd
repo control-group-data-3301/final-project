@@ -1,0 +1,26 @@
+---
+title: "Does a change in the fast-food to full-service restaurant ratio predict rent growth?"
+author: "Jaxon Bruzgal"
+---
+
+This page is reserved for Jaxon’s individual research report.
+
+## Summary
+
+## Research question
+
+Does a change in the fast-food to full-service restaurant ratio predict rent growth?
+
+## Data
+
+## Methods
+
+## Evaluation
+
+## Findings
+
+## Limitations
+
+## Discussion and next steps
+
+## References and tools

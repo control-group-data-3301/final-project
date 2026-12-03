@@ -1,0 +1,26 @@
+---
+title: "Does a college football team’s win percentage predict next year’s rent growth?"
+author: "Braden O'Connell"
+---
+
+This page is reserved for Braden’s individual research report.
+
+## Summary
+
+## Research question
+
+Does a college football team’s win percentage predict next year’s rent growth?
+
+## Data
+
+## Methods
+
+## Evaluation
+
+## Findings
+
+## Limitations
+
+## Discussion and next steps
+
+## References and tools
