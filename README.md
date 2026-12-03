@@ -111,7 +111,7 @@ Take a look at [Lab Take Home 8](https://drive.google.com/file/d/1yTry-T-pnrisRZ
 
 A GitHub Actions workflow automatically deploys the website on updates (pushes) to the `main` branch.
 
-Deployed Website Link: 
+Deployed Website Link: https://control-group-data-3301.github.io/final-project/
 
 ## Status
 
