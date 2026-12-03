@@ -4,7 +4,7 @@ project:
   resources:
     - "Omar/data/**"
     - "Omar/scripts/**"
-    - "Omar/explorations/**"
+    - "Omar/code/**"
   render:
     - index.qmd
     - Omar/index.qmd

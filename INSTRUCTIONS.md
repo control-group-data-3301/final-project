@@ -45,7 +45,7 @@ If you prefer to work directly on `main`, agree with the group first: saving the
 
 You can keep doing your analysis exactly as you have been doing for class. There is no requirement to move your analysis into a new programming environment.
 
-- In Colab, use **File > Download > Download .ipynb** to save your notebook, and upload it to your `explorations/` folder.
+- In Colab, use **File > Download > Download .ipynb** to save your notebook, and upload it to your `code/` folder.
 - Save relevant cleaned datasets (for example, CSV files) in `data/` and export charts as PNG files into `figures/`.
 - Update your report with your actual findings, tables and graphs. When your analysis changes, update the corresponding report and figures too.
 

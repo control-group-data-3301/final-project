@@ -97,4 +97,4 @@ The current evidence does not support using the student demand ratio as a standa
 - Python, pandas, NumPy, scikit-learn, Matplotlib, Jupyter/Google Colab and Quarto.
 - ChatGPT assisted with drafting this report, reconstructing documented project materials and preparing the website and analysis comparison. The author should verify all results and adapt the disclosure to course requirements.
 
-Supporting materials: [historical analysis notebook](explorations/historical-analysis.ipynb), [modeling dataset](data/modeling_data.csv), [model scores](data/model_scores.csv).
+Supporting materials: [historical analysis notebook](code/historical-analysis.ipynb), [modeling dataset](data/modeling_data.csv), [model scores](data/model_scores.csv).

@@ -2,32 +2,62 @@
 title: "The Economics of California College Towns"
 subtitle: "Control Group | DATA 3301 | Fall 2026"
 toc: false
+page-layout: full
+body-classes: home-page
 ---
 
-## Our overarching question
+::: {.project-intro}
+## What shapes the future of a college town?
 
 How is each California college town’s economic stability expected to change over time?
 
-We investigate four possible predictors of housing and university affordability outcomes. Our goal is to test predictive usefulness against appropriate baselines, not to assume that these factors cause economic changes.
+We investigate four possible predictors of housing and university affordability. Our goal is to test whether they improve on simple benchmarks, not to assume that they cause economic changes.
+:::
 
-## Individual research reports
+## Four investigations
 
-### [Omar](Omar/index.qmd)
+::: {.research-grid}
+::: {.research-card}
+[01 / OMAR]{.eyebrow}
+
+### [Student housing demand](Omar/index.qmd)
 
 Does the ratio of off-campus and commuting undergraduate students per renter-occupied housing unit predict next year’s rent?
 
-### [Rayan](Rayan/index.qmd)
+[Read investigation →](Omar/index.qmd){.report-link}
+:::
+
+::: {.research-card}
+[02 / RAYAN]{.eyebrow}
+
+### [University affordability](Rayan/index.qmd)
 
 Does current university cost burden predict next year’s burden at California public universities?
 
-### [Jaxon](Jaxon/index.qmd)
+[Read investigation →](Rayan/index.qmd){.report-link}
+:::
+
+::: {.research-card}
+[03 / JAXON]{.eyebrow}
+
+### [Restaurant composition](Jaxon/index.qmd)
 
 Does a change in the fast-food to full-service restaurant ratio predict rent growth?
 
-### [Braden](Braden/index.qmd)
+[Read investigation →](Jaxon/index.qmd){.report-link}
+:::
+
+::: {.research-card}
+[04 / BRADEN]{.eyebrow}
+
+### [College football](Braden/index.qmd)
 
 Does a college football team’s win percentage predict next year’s rent growth?
 
-## Project status
+[Read investigation →](Braden/index.qmd){.report-link}
+:::
+:::
+
+## Where we stand
 
 Individual reports are under development. A combined interpretation will be added after the team completes its analyses.
