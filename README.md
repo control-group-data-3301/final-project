@@ -28,6 +28,8 @@ The root `index.qmd` introduces the project; `_quarto.yml` defines shared websit
 
 ## Getting started
 
+You can also take a look at [INSTRUCTIONS.md](INSTRUCTIONS.md) for explanations.
+
 ### 1. Clone the repository
 
 Cloning the repository creates a local copy of the project on your computer, allowing you to work on your report and preview the website.
