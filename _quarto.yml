@@ -1,0 +1,40 @@
+project:
+  type: website
+  output-dir: _site
+  resources:
+    - "Omar/data/**"
+    - "Omar/scripts/**"
+    - "Omar/explorations/**"
+  render:
+    - index.qmd
+    - Omar/index.qmd
+    - Rayan/index.qmd
+    - Jaxon/index.qmd
+    - Braden/index.qmd
+website:
+  title: "Control Group"
+  repo-url: https://github.com/control-group-data-3301/final-project
+  navbar:
+    background: primary
+    left:
+      - href: index.qmd
+        text: Home
+      - href: Omar/index.qmd
+        text: Omar
+      - href: Rayan/index.qmd
+        text: Rayan
+      - href: Jaxon/index.qmd
+        text: Jaxon
+      - href: Braden/index.qmd
+        text: Braden
+    right:
+      - icon: github
+        href: https://github.com/control-group-data-3301/final-project
+  page-footer: "Control Group · DATA 3301 · Fall 2026"
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+execute:
+  enabled: false

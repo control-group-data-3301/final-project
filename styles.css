@@ -1,0 +1,13 @@
+/* Shared editorial theme: light gray instead of white. */
+:root { --bs-body-bg: #eeeeee; --bs-body-color: #202020; --bs-link-color: #344b59; }
+body, #quarto-content, main.content, #quarto-margin-sidebar, #quarto-sidebar { background-color: #eeeeee; color: #202020; }
+.navbar { background-color: #202020 !important; border-bottom: 1px solid #444; }
+.navbar .nav-link, .navbar-brand, .navbar .navbar-toggler { color: #eeeeee !important; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: #ffffff !important; text-decoration: underline; text-underline-offset: 0.3em; }
+.quarto-title h1 { letter-spacing: -0.035em; font-weight: 700; }
+h2 { border-bottom: 1px solid #c5c5c5; padding-bottom: .45rem; }
+figure figcaption { color: #505050; font-size: .9rem; }
+.nav-footer { background: #202020; color: #eeeeee; }
+.nav-footer a { color: #eeeeee; }
+.table { --bs-table-bg: #eeeeee; --bs-table-striped-bg: #e2e2e2; }
+pre, code { background-color: #e2e2e2; }

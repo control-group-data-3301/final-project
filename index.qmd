@@ -1,0 +1,33 @@
+---
+title: "The Economics of California College Towns"
+subtitle: "Control Group | DATA 3301 | Fall 2026"
+toc: false
+---
+
+## Our overarching question
+
+How is each California college town’s economic stability expected to change over time?
+
+We investigate four possible predictors of housing and university affordability outcomes. Our goal is to test predictive usefulness against appropriate baselines, not to assume that these factors cause economic changes.
+
+## Individual research reports
+
+### [Omar](Omar/index.qmd)
+
+Does the ratio of off-campus and commuting undergraduate students per renter-occupied housing unit predict next year’s rent?
+
+### [Rayan](Rayan/index.qmd)
+
+Does current university cost burden predict next year’s burden at California public universities?
+
+### [Jaxon](Jaxon/index.qmd)
+
+Does a change in the fast-food to full-service restaurant ratio predict rent growth?
+
+### [Braden](Braden/index.qmd)
+
+Does a college football team’s win percentage predict next year’s rent growth?
+
+## Project status
+
+Individual reports are under development. A combined interpretation will be added after the team completes its analyses.
