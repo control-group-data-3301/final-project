@@ -5,6 +5,9 @@ project:
     - "Omar/data/**"
     - "Omar/scripts/**"
     - "Omar/code/**"
+    - "Jaxon/data/**"
+    - "Jaxon/scripts/**"
+    - "Jaxon/code/**"
   render:
     - index.qmd
     - Omar/index.qmd
