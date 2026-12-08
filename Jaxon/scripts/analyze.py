@@ -248,6 +248,23 @@ fig4 = (rule + bars + text).properties(
                     subtitle="568 counties, 80/20 random split (114 test counties). Lower is better; dashed amber line = baseline."))
 save(fig4, "us-model-errors")
 
+# Figure 5: nationwide, growth in the number of fast-food restaurants vs rent growth
+ff_pts = alt.Chart(us_plot).mark_circle(size=28, opacity=0.55, color=BLUE).encode(
+    x=alt.X("ff_growth:Q", title="Change in number of fast-food restaurants, 2016–2020",
+            axis=pct, scale=alt.Scale(domain=[-0.3, 0.5], clamp=True)),
+    y=alt.Y("rent_growth_16_20:Q", title="Rent growth, 2016–2020", axis=pct),
+    tooltip=["RegionName:N", "State:N"])
+ff_line = ff_pts.transform_regression("ff_growth", "rent_growth_16_20").mark_line(color=AMBER, strokeWidth=2.5)
+ff_out = int(((us_plot["ff_growth"] < -0.3) | (us_plot["ff_growth"] > 0.5)).sum())
+fig5 = (ff_pts + ff_line).properties(
+    width=560, height=330,
+    title=alt.Title("Nationwide: fast-food growth vs. rent growth, 2016–2020",
+                    subtitle=[f"{len(us)} U.S. counties. Amber line = least-squares fit "
+                              f"(r = {stats['us_corr_ffgrowth_vs_16_20']:.2f}).",
+                              f"{ff_out} {'county' if ff_out == 1 else 'counties'} with a change outside −30% to +50% "
+                              f"{'is' if ff_out == 1 else 'are'} drawn at the edge."]))
+save(fig5, "us-ffgrowth-vs-rent")
+
 print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in stats.items()}, indent=2))
 print(ca_scores.round(4).to_string(index=False))
 print(us_check.round(4).to_string(index=False))
