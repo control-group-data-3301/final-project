@@ -39,6 +39,18 @@ For 2020–2025, the ratio change alone missed by **11.1 points**, compared with
 
 ## Does it hold nationwide?
 
+First, I checked whether restaurants and rent move together across the country at all. These two charts use the 488 U.S. counties with rent data back to 2016, and compare restaurant changes with rent growth over the same years.
+
+![Each point is a U.S. county. The ratio change from 2016 to 2020 is on the horizontal axis and rent growth over the same years is on the vertical axis.](figures/us-ratio-vs-rent.png){fig-alt="Scatter plot of 488 U.S. counties forming a round cloud with no visible trend. The fitted line is almost flat, with a correlation of minus 0.02."}
+
+The counties form a shapeless cloud, and the fitted line is flat (correlation −0.02). Counties that shifted toward fast food saw the same range of rent growth as counties that shifted away from it.
+
+![The same counties, now using the change in the number of fast-food restaurants alone, ignoring sit-down restaurants.](figures/us-ffgrowth-vs-rent.png){fig-alt="Scatter plot of 488 U.S. counties. The fitted line rises slightly, but the points are widely scattered, with a correlation of 0.08."}
+
+Counting only fast-food restaurants doesn't help much either. The line tilts slightly upward, but the correlation is just 0.08, so fast-food growth explains less than 1% of the differences in rent growth between counties.
+
+Next, I tested prediction directly on the full set of 568 counties with 2020–2025 rent data.
+
 ![Test-set error for predicting 2020–2025 rent growth in 114 U.S. counties the models had not seen.](figures/us-model-errors.png){fig-alt="Bar chart. The two restaurant-only models are slightly worse than the baseline; the two models using state are slightly better."}
 
 Across the U.S., I trained the models on 454 counties and tested them on 114 they had never seen. The restaurant-only models missed by **8.60 points**, against **8.53** for the baseline. The best model ignored restaurants and used only the county's **state** (8.44), and adding restaurant data to state didn't improve it.
