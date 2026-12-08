@@ -1,26 +1,423 @@
 ---
-title: "Does current university cost burden predict next year’s burden at California public universities?"
+title: "College got cheaper relative to income, until it didn't"
+subtitle: "Predicting cost burden at California's 32 UC and CSU campuses"
 author: "Rayan Tahir"
+format:
+  closeread-html:
+    theme: cosmo
+    css: styles.css
+    embed-resources: true
+    toc: true
+    mainfont: "Source Serif 4"
+    cr-section:
+      layout: sidebar-left
+    cr-style:
+      narrative-sidebar-width: minmax(320px, 1fr)
+      narrative-font-size: 1.05rem
+      narrative-border-radius: 4px
+      section-background-color: "#F3F5F4"
+      narrative-background-color-sidebar: "#F3F5F4"
+      narrative-background-color-overlay: "#ffffff"
+      narrative-text-color-overlay: "#17232B"
+    include-in-header:
+      text: |
+        <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+        <style>
+        header#title-block-header { grid-column: screen-start / screen-end !important; width: auto !important;
+          max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; left: 0 !important;
+          transform: none !important; padding-left: 6vw !important; padding-right: 250px !important; box-sizing: border-box; }
+        header#title-block-header * { margin-left: 0 !important; left: 0 !important; transform: none !important; }
+        @media (min-width: 992px) {
+          #quarto-margin-sidebar { position: fixed !important; top: 12px !important; right: 12px !important; left: auto !important;
+            width: 200px !important; max-height: 92vh; overflow-y: auto; z-index: 1000; background: #fff;
+            border: 1px solid #DDE3E1; border-radius: 6px; padding: 10px !important; font-size: .8rem; }
+          .cr-section { padding-right: 225px; box-sizing: border-box; }
+        }
+        </style>
+        <style>
+        #toc-toggle { display: none; position: fixed; top: 12px; right: 12px; z-index: 1001; background: #fff;
+          color: #17232B; border: 1px solid #DDE3E1; border-radius: 6px; padding: 4px 10px; font-size: .8rem; cursor: pointer; }
+        @media (min-width: 992px) {
+          #toc-toggle { display: block; }
+          #quarto-margin-sidebar { top: 50px !important; }
+          body.toc-hidden #quarto-margin-sidebar { display: none !important; }
+          body.toc-hidden .cr-section { padding-right: 0; }
+        }
+        </style>
+        <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const b = document.createElement("button");
+          b.id = "toc-toggle";
+          b.type = "button";
+          b.textContent = "Hide contents";
+          b.onclick = () => {
+            const hidden = document.body.classList.toggle("toc-hidden");
+            b.textContent = hidden ? "Show contents" : "Hide contents";
+            window.dispatchEvent(new Event("resize"));
+          };
+          document.body.appendChild(b);
+        });
+        </script>
+execute:
+  echo: false
+  warning: false
+jupyter: python3
 ---
 
-This page is reserved for Rayan’s individual research report.
+```{python}
+#| include: false
+import numpy as np, pandas as pd, altair as alt, matplotlib.pyplot as plt
+from itertools import product
+from IPython.display import Markdown
+from sklearn.linear_model import LinearRegression
+from sklearn.tree import DecisionTreeRegressor, plot_tree
 
-## Summary
+alt.data_transformers.disable_max_rows()
+UC, CSU, INK = "#1B6E93", "#C9790E", "#17232B"
+SLO = "California Polytechnic State University-San Luis Obispo"
 
-## Research question
+coa = pd.read_csv("data/coa.csv")
+beds = pd.read_csv("data/beds.csv")
+net = pd.read_csv("data/net.csv")
+agree = pd.read_csv("data/agreements.csv")
+income = dict(zip(range(2015, 2025), [73581, 77359, 82009, 86165, 91377,
+                                      96821, 97388, 104823, 109349, 113969]))
 
-Does current university cost burden predict next year’s burden at California public universities?
+df = coa[["unitid", "school", "year", "coa"]].sort_values(["unitid", "year"])
+df["system"] = np.where(df.school.str.startswith("University of California"), "UC", "CSU")
+df["income"] = df.year.map(income)
+df["burden"] = df.coa / df.income * 100
+g = df.groupby("unitid")
+df["coa_growth"] = g.coa.pct_change() * 100
+df["income_growth"] = g.income.pct_change() * 100
+df["next_burden"] = g.burden.shift(-1)
+df["target_year"] = df.year + 1
+df = df.merge(beds[["unitid", "year", "beds_per_100_students"]],
+              on=["unitid", "year"], how="left", validate="one_to_one")
+df = df.merge(agree[["unitid", "public_documentation_screen", "reference_agreement_year"]],
+              on="unitid", how="left", validate="many_to_one")
+df["agreement"] = ((df.public_documentation_screen == 1)
+                   & (df.reference_agreement_year <= df.year)).astype(int)
+df["is_uc"] = (df.system == "UC").astype(int)
+
+BASE = ["burden", "coa_growth", "income_growth"]
+TREE = BASE + ["beds_per_100_students", "is_uc"]
+data = df.dropna(subset=TREE + ["next_burden"]).copy()
+train = data[data.target_year < 2023]
+valid = data[data.target_year >= 2023].copy()
+
+def mae(pred):
+    return float(np.mean(np.abs(valid.next_burden - pred)))
+
+def tree(depth, leaf, cols=TREE, change=False):
+    y = train.next_burden - (train.burden if change else 0)
+    m = DecisionTreeRegressor(max_depth=depth, min_samples_leaf=leaf, random_state=0)
+    m.fit(train[cols], y)
+    return m
+
+def ols(cols):
+    return LinearRegression().fit(train[cols], train.next_burden).predict(valid[cols])
+
+baseline = mae(valid.burden)
+grid = list(product(range(1, 6), [5, 10, 20]))
+
+def best(cols, change=False):
+    runs = [(mae(tree(d, l, cols, change).predict(valid[cols])
+                 + (valid.burden if change else 0)), d, l) for d, l in grid]
+    return min(runs, key=lambda r: (round(r[0], 10), r[1], -r[2]))
+
+sys_df = df.groupby(["year", "system"], as_index=False)[["burden", "beds_per_100_students"]].mean()
+color = alt.Color("system:N", title=None, scale=alt.Scale(domain=["UC", "CSU"], range=[UC, CSU]),
+                  legend=alt.Legend(orient="top"))
+x = alt.X("year:O", title=None, axis=alt.Axis(labelAngle=0))
+yb = alt.Y("burden:Q", title="% of CA median family income")
+
+def finish(c, title):
+    return c.properties(width=560, height=340, title=title).configure_view(stroke=None)
+
+def lines(d, y=yb):
+    return alt.Chart(d).mark_line(strokeWidth=3.5).encode(x=x, y=y, color=color)
+
+def table(rows, cols):
+    return Markdown(pd.DataFrame(rows, columns=cols).to_markdown(index=False, floatfmt=".3f"))
+```
+
+## Project and team
+
+**Team:** [team name]
+
+| Member | Email | Focus area | Where it appears |
+|---|---|---|---|
+| Rayan Tahir | [email] | Decision trees | Decision trees; Explore the trees; All approaches |
+| [name] | [email] | [focus] | [sections] |
+
+## Introduction
+
+**Question:** Will current college cost burden, recent cost growth, family income growth, and housing availability predict next year’s college cost burden at California public four-year universities?
+
+**Burden:** annual published in-state, on-campus COA / California median family income × 100.
+
+**Hypothesis:** Higher current burden and faster college-cost growth will predict higher next-year burden, while faster family-income growth and greater housing availability relative to enrollment will predict lower next-year burden.
+
+The historical COA data cover 32 campuses across academic years 2015–16 through 2024–25. This analysis measures costs relative to income rather than specifically determining whether individual families can afford college. In short, none of our models beat the no-change baseline on 2023–2024.
 
 ## Data
 
-## Methods
+| Source | File used |
+|---|---|
+| Cost of attendance (NCES IPEDS) | [Data Center](https://nces.ed.gov/ipeds/use-the-data); 2020 rebuilt from [IC2020_AY](https://nces.ed.gov/ipeds/datacenter/data/IC2020_AY.zip) |
+| Family income (CA Dept. of Finance) | [Nominal income spreadsheet](https://dof.ca.gov/media/docs/forecasting/economics/economic-indicators/income/Median_Household_and_Family_Income_Nominal.xlsx) |
+| Housing capacity and enrollment | IPEDS IC and EF-A files, 2015–2024 (per-row URLs in `beds.csv`) |
+| Net price by income | IPEDS SFA and COST2_2024 (per-row URLs in `net.csv`) |
+| Housing agreements | Our public-source search, checked November 19, 2026 |
 
-## Evaluation
+: **Table R1.** Sources
 
-## Findings
+| File | One row is | Rows | Used for |
+|---|---|---|---|
+| `coa.csv` | campus-year | 320 | burden, cost growth |
+| `beds.csv` | campus-year | 320 | beds per 100 students |
+| `net.csv` | campus-year-income bracket | 640 (64 missing, all 2024–25) | net-price comparison |
+| `agreements.csv` | campus | 32 | agreement indicator |
 
-## Limitations
+: **Table R2.** Structure
 
-## Discussion and next steps
+**Preparation.** Housing joins on campus ID and year; agreements join on campus ID. All rows match. Each modeling row uses year *t* to predict *t*+1. The first year has no growth rate and the last has no next year, leaving **256 rows** (32 campuses × 8 target years). Income is statewide, so every campus shares it within a year. 2020 income comes from experimental ACS estimates.
 
-## References and tools
+## What the data showed
+
+:::::{.cr-section}
+
+In 2024–25 the average [UC]{style="color:#1B6E93;font-weight:600"} burden was **38.6%** and the average [CSU]{style="color:#C9790E;font-weight:600"} burden was **26.6%**. @cr-trend
+
+From 2015 to 2022, burden fell about 9 points at UCs and 6 at CSUs, while median family income grew from $73,581 to $104,823. Campus averages give each school equal weight, not each student. A lower ratio does not establish that a family can afford college after taxes and other expenses. @cr-trend
+
+:::{#cr-trend}
+```{python}
+finish(lines(sys_df), "Figure R1. Average burden by system")
+```
+:::
+
+In 2024–25 the two systems did not overlap: CSUs ran from 22.0% (Fresno) to 32.1%, and UCs reached 42.3% (Berkeley). @cr-all
+
+Cal Poly's published cost rose 13.2% that year, second among CSUs to San Francisco State. Its burden went from 29.6% to 32.1%. @cr-all
+
+:::{#cr-all}
+```{python}
+short = (df.school.replace({SLO: "Cal Poly SLO"})
+         .str.replace("University of California-", "UC ")
+         .str.replace("California State University-", "CSU ")
+         .str.replace("California State Polytechnic University-", "Cal Poly "))
+d = df.assign(label=short)
+pick = alt.selection_point(fields=["school"], on="mouseover", nearest=False, empty=False, clear="mouseout")
+base = alt.Chart(d).encode(
+    x=x, y=alt.Y("burden:Q", title="% of income", scale=alt.Scale(zero=False)), detail="school:N")
+shown = pick | (alt.datum.school == SLO)
+campus = base.mark_line().encode(
+    color=color,
+    opacity=alt.condition(shown, alt.value(1), alt.value(.3)),
+    strokeWidth=alt.condition(shown, alt.value(4), alt.value(1.5)))
+# wide, nearly invisible lines make hovering easier
+hit = base.mark_line(strokeWidth=12, opacity=0.01).encode(tooltip=["label:N"]).add_params(pick)
+names = base.mark_text(align="left", dx=8, fontSize=13, fontWeight="bold").encode(
+    text="label:N", color=color,
+    opacity=alt.condition(shown, alt.value(1), alt.value(0))
+).transform_filter(alt.datum.year == 2024)
+finish(campus + names + hit, "Figure R2. All campuses (hover a line to label it)").properties(
+    padding={"left": 5, "top": 5, "bottom": 5, "right": 150})
+```
+:::
+
+Sticker price is not what aided students pay. At Cal Poly, average net price for the $48k–$75k bracket fell from $16,165 to $9,896 between 2015–16 and 2023–24. @cr-net
+
+:::{#cr-net}
+```{python}
+n = net[(net.school == SLO)].dropna(subset=["average_net_price"])
+c = alt.Chart(n).mark_line(strokeWidth=3.5).encode(
+    x=x, y=alt.Y("average_net_price:Q", title="Average net price ($)"),
+    color=alt.Color("income_group:N", title="Income bracket", legend=alt.Legend(orient="top")))
+finish(c, "Figure R3. Cal Poly net price, aided students")
+```
+:::
+
+:::::
+
+## Why the disparity between UCs and CSUs?
+
+The obvious answer is the difference in cost of attendance, but what deeper factors lie within that?
+
+- **Funding:** The CSU system only increased tuition once between 2013–14 and 2023–24, while overall state funding increased.
+- **Academic missions and operating structure:** UCs are top-tier research and doctoral institutions, with research faculty who publish and bring in grant money, which requires high-tech labs and facilities. They also offer doctoral and professional degrees, which require immense infrastructure. CSUs focus primarily on teaching and on bachelor’s and master’s degrees, keeping operating costs lower.
+- **Housing costs:** In-state CSU and UC students pay more on average for food and housing together than for tuition (19,080 vs. 15,800).
+- **Long-term system goals:** UCs pull from the top 12.5% of California public high school graduates and CSUs from the top 33%. CSUs have a predictable 6% annual tuition increase from 2024–25 through 2028–29, while UCs plan to grow cost with inflation plus 1%, capped at 5% annually. UC’s 2030 goals include 200,000 additional degrees and a 90% overall graduation rate. CSU’s strategic plan includes a 2028 goal of debt-free graduation for students from families earning under $75,000.
+
+## Predicting next year
+
+**Design.** Each modeling row uses information from year *t* to predict burden in *t*+1. We train on target years before 2023 and compare on 2023–2024. **MAE** is the mean absolute difference between predicted and observed burden, in percentage points; lower is better. The no-change baseline predicts that next year’s burden equals current burden.
+
+2023–2024 are **validation years**, not untouched final test years: their results have already informed model revisions.
+
+:::::{.cr-section}
+
+Simple OLS uses current burden alone; multiple OLS adds the two growth predictors, then housing. The same validation rows are used for every model, and none improved on the baseline. @cr-ols
+
+:::{#cr-ols}
+```{python}
+m = pd.DataFrame({"model": ["No-change baseline", "OLS: burden", "OLS: + growth", "OLS: + growth + housing"],
+    "mae": [baseline, mae(ols(["burden"])), mae(ols(BASE)), mae(ols(BASE + ["beds_per_100_students"]))]})
+b = alt.Chart(m).mark_bar(color="#9AA7AA").encode(
+    y=alt.Y("model:N", sort=None, title=None), x=alt.X("mae:Q", title="MAE (percentage points)"))
+finish(b + b.mark_text(align="left", dx=5).encode(text=alt.Text("mae:Q", format=".2f"), color=alt.value(INK)),
+       "Figure R4. Linear models vs. baseline")
+```
+:::
+
+We investigated whether adding campus-controlled beds per 100 enrolled students improves predictions. In 2024 UCs averaged about 41 and CSUs about 21. Adding it improved the original OLS by only 0.03 points. This capacity includes institution-controlled housing on or off campus. @cr-beds
+
+:::{#cr-beds}
+```{python}
+finish(lines(sys_df, alt.Y("beds_per_100_students:Q", title="Beds per 100 students")),
+       "Figure R5. Institution-controlled housing capacity")
+```
+:::
+
+:::::
+
+## Decision trees
+
+The target is a percentage, so this uses a **regression tree**, rather than the classifier in the class example. It uses current burden, annual cost and income growth, campus-controlled beds per 100 students, and university system.
+
+The tree picks each split to reduce squared error, and each leaf predicts the average of its training rows. `max_depth` limits the questions along a path, `min_samples_leaf` sets the smallest group allowed, and `random_state=0` makes runs repeatable.
+
+:::::{.cr-section}
+
+The first tree can ask up to three questions along a path, and each leaf must contain at least ten training campus-year observations. These are initial settings, not tuned results. Every split it chose was on **current burden**. @cr-tree
+
+Its validation MAE was **1.48** pp, against **0.83** pp for the no-change baseline. Left branches satisfy the displayed condition; right branches do not. @cr-tree
+
+:::{#cr-tree}
+```{python}
+fig, ax = plt.subplots(figsize=(18, 9))
+plot_tree(tree(3, 10), feature_names=TREE, filled=True, rounded=True, impurity=False,
+          precision=1, fontsize=11, ax=ax)
+ax.set_title("Figure R6. Depth-3 regression tree (left branch = yes)", fontsize=18)
+plt.show()
+```
+:::
+
+Does greater tree depth improve predictions on later years? Holding minimum leaf size at 10, validation MAE fell from 2.83 pp at depth 1 to 1.31 pp at depth 5. This range does not show the classic pattern of deeper trees worsening validation error, but none of the five trees beat the baseline. @cr-depth
+
+A gap between training and validation error does not by itself prove overfitting, since changes across years can also contribute. A likely reason trees lag: next year's burden is close to this year's. A tree can only imitate that straight-line relationship with flat steps, so campuses in one leaf get the same prediction. @cr-depth
+
+:::{#cr-depth}
+```{python}
+rows = []
+for d in range(1, 6):
+    m = tree(d, 10)
+    rows += [(d, "Training", np.abs(m.predict(train[TREE]) - train.next_burden).mean()),
+             (d, "Validation", mae(m.predict(valid[TREE]))),
+             (d, "No-change baseline", baseline)]
+curve = pd.DataFrame(rows, columns=["depth", "error", "mae"])
+c = alt.Chart(curve).mark_line(point=True, strokeWidth=3).encode(
+    x=alt.X("depth:O", title="Maximum depth"), y=alt.Y("mae:Q", title="MAE (points)"),
+    color=alt.Color("error:N", title=None, legend=alt.Legend(orient="top")))
+finish(c, "Figure R7. Error by depth (min. leaf = 10)")
+```
+:::
+
+:::::
+
+## Explore the trees
+
+Change the settings to see where each tree misses. Points on the dashed line are perfect predictions.
+
+```{python}
+preds = pd.concat([valid[["school", "system", "target_year", "next_burden"]].assign(
+    depth=d, leaf=l, pred=tree(d, l).predict(valid[TREE])) for d, l in grid])
+preds["error"] = (preds.pred - preds.next_burden).abs()
+dp = alt.param(name="d", value=3, bind=alt.binding_range(min=1, max=5, step=1, name="Max depth "))
+lp = alt.param(name="l", value=10, bind=alt.binding_radio(options=[5, 10, 20], name="Min leaf "))
+sel = alt.Chart(preds).transform_filter("datum.depth == d && datum.leaf == l")
+pts = sel.mark_circle(size=75).encode(
+    x=alt.X("next_burden:Q", title="Actual burden (%)", scale=alt.Scale(domain=[20, 46])),
+    y=alt.Y("pred:Q", title="Predicted burden (%)", scale=alt.Scale(domain=[20, 46])),
+    color=color, tooltip=["school:N", "target_year:O", alt.Tooltip("next_burden:Q", format=".1f"),
+                          alt.Tooltip("pred:Q", format=".1f"), alt.Tooltip("error:Q", format=".2f")])
+diag = alt.Chart(pd.DataFrame({"a": [20, 46]})).mark_line(strokeDash=[5, 4], color="gray").encode(x="a:Q", y="a:Q")
+score = sel.transform_aggregate(m="mean(error)").transform_calculate(
+    t=f"'Tree MAE ' + format(datum.m, '.2f') + '  |  baseline {baseline:.2f}'"
+).mark_text(align="left", fontSize=15).encode(x=alt.value(10), y=alt.value(12), text="t:N")
+(diag + pts + score).add_params(dp, lp).properties(width=560, height=420,
+    title="Figure R8. Predicted vs. actual, 2023–2024")
+```
+
+## Do housing agreements help?
+
+A public-source search of the 32 campuses found qualifying student-housing agreements for **5 of 9 UCs** and **2 of 23 CSUs**. A 0 means no qualifying agreement was verified, not confirmed absence. We added this indicator to the same five predictors and compared the same 15 settings on the same rows. This is an exploratory documentation indicator, not verified annual active-policy status.
+
+Our trials found that adding documented university–municipality housing agreements did not improve the best decision tree’s predictions of next year’s college cost burden. However, this does not establish that these agreements are ineffective: our sample included few CSU agreement campuses, and total attendance costs may not capture benefits such as additional housing or longer-term affordability protections. Cal Poly and other CSU campuses could consider partnerships with specific construction targets, affordability provisions and public progress reporting. Such agreements offer a potential strategy worth evaluating, rather than a guaranteed solution; their success should be assessed through housing delivered, student access and actual housing costs.
+
+## All approaches compared
+
+```{python}
+rows = [["No-change baseline", "—", baseline],
+        ["OLS", "burden", mae(ols(["burden"]))],
+        ["OLS", "burden + growth", mae(ols(BASE))],
+        ["OLS", "+ housing", mae(ols(BASE + ["beds_per_100_students"]))]]
+for name, cols, ch in [("Tree (level)", TREE, False), ("Tree (level)", TREE + ["agreement"], False),
+                       ("Tree (change)", TREE, True)]:
+    score_, d, l = best(cols, ch)
+    label = "5 inputs" + (" + agreement" if "agreement" in cols else "")
+    rows.append([f"{name}, depth {d}, leaf {l}", label, score_])
+table(rows, ["Model", "Inputs", "MAE (points)"])
+```
+
+**Table R3.** Same 64 validation rows. Tree rows show the best of 15 settings (depth 1–5, leaf 5, 10 or 20), chosen on these rows, so they are optimistic. "Change" trees predict next year minus this year, then add current burden back.
+
+The ranking depends on the years tested. In rolling checks on 2020–2022 (train on earlier years, predict the next), one-input OLS averaged 1.03 against the baseline's 1.31. I did not run this check for trees.
+
+The years also behaved differently. Burden rose in only 15% of training rows but 64% of validation rows, which likely hurt models that learned from the declining years.
+
+## Looking ahead
+
+If each campus's latest growth rates held, the growth regressions would put UC burden near 43% and CSU near 22% by 2036. Given the errors above, treat this as a what-if, not a forecast.
+
+```{python}
+out = []
+for s in ["UC", "CSU"]:
+    h = data[data.system == s]
+    m = LinearRegression().fit(h[BASE], h.next_burden)
+    cur = df[(df.system == s) & (df.year == 2024)][BASE].copy()
+    out.append((2024, s, cur.burden.mean()))
+    for yr in range(2025, 2037):
+        cur["burden"] = m.predict(cur[BASE])
+        out.append((yr, s, cur.burden.mean()))
+proj = pd.DataFrame(out, columns=["year", "system", "burden"])
+xq = alt.X("year:Q", title=None, axis=alt.Axis(format="d"), scale=alt.Scale(zero=False))
+obs = alt.Chart(sys_df).mark_line(strokeWidth=3).encode(x=xq, y=yb, color=color)
+sc = alt.Chart(proj).mark_line(strokeWidth=3, strokeDash=[7, 5]).encode(x=xq, y=yb, color=color)
+finish(obs + sc, "Figure R9. Observed (solid) and scenario (dashed)")
+```
+
+## Decisions and reflection
+
+| Decision | Alternative | Why, and what I would change |
+|---|---|---|
+| Burden as the target | Dollar cost | Compares cost with income; it is a rough proxy for affordability |
+| Split by year | Random split | A random split would train on the future |
+| MAE for evaluation | RMSE | Reads directly in percentage points |
+| Regression tree | Classification tree | The target is a number |
+| Small depth and leaf grid | Wider search | Only 192 training rows; next time, tune on rolling earlier years |
+| Predict level and change | Level only | Neither beat the baseline |
+
+: **Table R4.** Main decisions
+
+## Conclusions and limitations
+
+Use "no change" as the benchmark before trusting anything more complex. My hypothesis that current burden matters is consistent with the trees. The evidence for growth, income and housing adding predictive value is weak, which is not proof they have no effect.
+
+- Burden uses a statewide median, not a given family's income.
+- System averages weight campuses equally, not students.
+- 2023–2024 are not an untouched test, and campus rows within a year are related.
+- Housing capacity includes institution-controlled beds on or off campus, not availability or price.
+- The agreement indicator reflects documentation, not verified active policy.
