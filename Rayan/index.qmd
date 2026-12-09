@@ -1,5 +1,5 @@
 ---
-title: "Does current university cost burden predict next year’s burden at California public universities?"
+title: "Will current college cost burden, recent changes in college costs and family income, and campus housing availability predict next year’s college cost burden at California public four-year universities?"
 subtitle: "A historical analysis of California’s UC and CSU campuses"
 author: "Rayan Tahir"
 format:
@@ -57,13 +57,13 @@ Individual research report for Control Group. My focus is decision-tree regressi
 
 ## Summary
 
-Current burden was the most useful benchmark among the approaches I tried. Across 32 UC and CSU campuses, carrying forward each campus’s current burden gave an average error of **0.83 percentage points** for the 2023–2024 target years. The best regression tree missed by **1.31 points**. None of the linear regressions or tree variants beat the baseline on those years.
+I compared published in-state, on-campus costs with California median family income, to result in the metric of cost burden. That ratio fell across both systems through 2022 as income rose, but it began to climb again at some campuses. Knowing whether cost is likely to keep taking a similar share of family income helps put changes in tuition, housing, and aid in context.
 
-I compared published in-state, on-campus costs with California median family income. That ratio fell across both systems through 2022 as income rose, but it began to climb again at some campuses. Knowing whether cost is likely to keep taking a similar share of family income helps put changes in tuition, housing, and aid in context.
+Current cost burden was the most useful benchmark among the approaches I attempted. Across 32 UC and CSU campuses, carrying forward each campus’s current burden gave an average error of **0.83 percentage points** for the 2023–2024 target years. The best regression tree missed by **1.31 percentage points**. None of the linear regressions or tree variants beat the baseline on those years.
 
 ## Research question
 
-Does current university cost burden predict next year’s burden at California public universities?
+Will current college cost burden, recent changes in college costs and family income, and campus housing availability predict next year’s college cost burden at California public four-year universities?
 
 I expected higher current burden and faster cost growth to predict higher next-year burden. I also expected faster family income growth and more campus-controlled beds per student to help predict lower burden. I started with current burden alone, then tested whether growth, housing capacity, campus system, or documented university–municipality housing agreements improved predictions.
 
@@ -119,7 +119,26 @@ Table R2 compares the full set of approaches on the same 64 observations. Each t
 
 : **Table R2. Validation error for 2023–2024.**
 
-As a check on the time split, I also used expanding-window validation for OLS on target years 2020, 2021, and 2022. For each year I trained only on earlier target years. On this earlier window, burden-only OLS averaged **1.03 points** of MAE and OLS with the two growth variables averaged **1.25**, versus **1.31** for the baseline. Adding housing gave **1.32**. The ranking changed across evaluation periods. I did not repeat the earlier rolling check for the trees.
+Interestingly, across earlier-year checks predicting 2020–2022 using only prior years, average MAE was 1.03 percentage points for burden-only OLS, 1.25 with growth predictors, and 1.32 with housing, versus 1.31 for the baseline. Model rankings differed from the 2023–2024 results. Trees were not evaluated in these earlier-year checks.
+
+```{=html}
+<figure id="figure-r4" class="rayan-chart">
+<div class="chart-viewport" role="group" aria-label="Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error."></div>
+<script class="rayan-chart-spec" type="application/json">{"config":{"view":{"continuousWidth":300,"continuousHeight":300,"stroke":null},"axis":{"gridColor":"#B8BEC5","labelColor":"#14161A","titleColor":"#14161A"},"font":"Inter, system-ui, sans-serif","legend":{"labelColor":"#14161A","titleColor":"#14161A"},"title":{"color":"#14161A"}},"layer":[{"mark":{"type":"bar","color":"#546873"},"encoding":{"x":{"field":"mae","title":"MAE (percentage points)","type":"quantitative"},"y":{"field":"model","sort":null,"title":null,"type":"nominal"}}},{"mark":{"type":"text","align":"left","dx":5},"encoding":{"color":{"value":"#14161A"},"text":{"field":"mae","format":".2f","type":"quantitative"},"x":{"field":"mae","title":"MAE (percentage points)","type":"quantitative"},"y":{"field":"model","sort":null,"title":null,"type":"nominal"}}}],"background":"transparent","data":{"name":"data-48098ec300faa9b3873f80e87932b966"},"description":"Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error.","height":340,"title":"Figure R4. Linear models vs. baseline","width":"container","$schema":"https://vega.github.io/schema/vega-lite/v6.4.1.json","datasets":{"data-48098ec300faa9b3873f80e87932b966":[{"model":"No-change baseline","mae":0.8271501622890884},{"model":"OLS: burden","mae":1.379581516367767},{"model":"OLS: + growth","mae":1.502994965130679},{"model":"OLS: + growth + housing","mae":1.4773352215988749}]}}</script>
+<figcaption><strong>Figure R4.</strong> Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error.</figcaption>
+</figure>
+```
+Housing capacity improved the growth regression by **0.026 points** of MAE on 2023–2024. The revised model still missed by about **1.48 points**, compared with **0.83** for the baseline. Figure R5 puts this feature in context by showing that the average campus-level housing ratio was higher at UCs than at CSUs.
+
+Figure R4 shows how all three linear regressions compared with the no-change baseline. The baseline had the lowest error on the later years.
+
+```{=html}
+<figure id="figure-r5" class="rayan-chart">
+<div class="chart-viewport" role="group" aria-label="Average institution-controlled beds per 100 students across campuses in each university system."></div>
+<script class="rayan-chart-spec" type="application/json">{"config":{"view":{"continuousWidth":300,"continuousHeight":300,"stroke":null},"axis":{"gridColor":"#B8BEC5","labelColor":"#14161A","titleColor":"#14161A"},"font":"Inter, system-ui, sans-serif","legend":{"labelColor":"#14161A","titleColor":"#14161A"},"title":{"color":"#14161A"}},"data":{"name":"data-8a0c57e604bb5c30f7a4218c9afe5c85"},"mark":{"type":"line","strokeWidth":3.5},"background":"transparent","description":"Average institution-controlled beds per 100 students across campuses in each university system.","encoding":{"color":{"field":"system","legend":{"orient":"top"},"scale":{"domain":["UC","CSU"],"range":["#185979","#795018"]},"title":null,"type":"nominal"},"x":{"axis":{"labelAngle":0},"field":"year","title":null,"type":"ordinal"},"y":{"field":"beds_per_100_students","title":"Beds per 100 students","type":"quantitative"}},"height":340,"title":"Figure R5. Institution-controlled housing capacity","width":"container","$schema":"https://vega.github.io/schema/vega-lite/v6.4.1.json","datasets":{"data-8a0c57e604bb5c30f7a4218c9afe5c85":[{"year":2015,"system":"CSU","burden":32.07763346279729,"beds_per_100_students":16.571969508214462},{"year":2015,"system":"UC","burden":46.028941650093856,"beds_per_100_students":33.13592189419805},{"year":2016,"system":"CSU","burden":31.250066741342035,"beds_per_100_students":16.805075047335666},{"year":2016,"system":"UC","burden":44.67525864260569,"beds_per_100_students":34.37327236015442},{"year":2017,"system":"CSU","burden":30.733530307118993,"beds_per_100_students":16.593782646639553},{"year":2017,"system":"UC","burden":42.695855874897205,"beds_per_100_students":34.192994051934534},{"year":2018,"system":"CSU","burden":29.826243380369814,"beds_per_100_students":17.96917460124995},{"year":2018,"system":"UC","burden":41.102406880855206,"beds_per_100_students":35.697041847272544},{"year":2019,"system":"CSU","burden":29.073817928686267,"beds_per_100_students":18.54629982429069},{"year":2019,"system":"UC","burden":39.608556979449,"beds_per_100_students":35.95744819339351},{"year":2020,"system":"CSU","burden":27.210724586787897,"beds_per_100_students":18.974124771706848},{"year":2020,"system":"UC","burden":38.516208031086,"beds_per_100_students":36.23372766652176},{"year":2021,"system":"CSU","burden":27.039712061659237,"beds_per_100_students":18.97927297138234},{"year":2021,"system":"UC","burden":38.57502407323741,"beds_per_100_students":37.702041593639734},{"year":2022,"system":"CSU","burden":26.080734853660147,"beds_per_100_students":20.368815053707436},{"year":2022,"system":"UC","burden":36.639011582487726,"beds_per_100_students":39.76119606441171},{"year":2023,"system":"CSU","burden":26.02640051180365,"beds_per_100_students":20.94826726946685},{"year":2023,"system":"UC","burden":36.94165775026139,"beds_per_100_students":41.77699779405741},{"year":2024,"system":"CSU","burden":26.565461927671407,"beds_per_100_students":20.656699472566896},{"year":2024,"system":"UC","burden":38.58300649006893,"beds_per_100_students":40.70407367332665}]}}</script>
+<figcaption><strong>Figure R5.</strong> Average institution-controlled beds per 100 students across campuses in each university system.</figcaption>
+</figure>
+```
 
 ## Findings
 
@@ -135,7 +154,7 @@ Figure R1 shows that from 2015 to 2022, average published burden fell about 9 pe
 </figure>
 ```
 
-Figure R2 shows where campuses diverged. In 2024–25, Cal Poly SLO’s published burden rose from **29.6% to 32.1%**. Its published cost increased 13.2%, the second-largest increase among the CSU campuses in the data.
+Figure R2 shows where campuses diverged. In 2024–25, Cal Poly SLO’s published burden rose from **29.6% to 32.1%**. Its published cost increased 13.2%, from 2023-24 to 2024-25, the second-largest increase among the CSU campuses in the data.
 
 ```{=html}
 <figure id="figure-r2" class="rayan-chart">
@@ -145,7 +164,8 @@ Figure R2 shows where campuses diverged. In 2024–25, Cal Poly SLO’s publishe
 </figure>
 ```
 
-Figure R3 shows why I kept net price separate from the prediction target. At Cal Poly SLO, average net price for aided students in the $48,000–$75,000 family-income bracket fell from **$16,165 to $9,896** between 2015–16 and 2023–24. Aid can change what students actually pay even when the published cost tells a different story.
+Through Figure R3, we can see that at Cal Poly SLO, average net price for aided students in the $48,000–$75,000 family-income bracket fell from **$16,165 to $9,896** between 2015–16 and 2023–24. Aid can change what students actually pay even when the published cost tells a different story. Figure R3 shows that a prediction of published cost burden tells us little about how affordability changes for a specific income group. To assess affordability for a specific income group, I would have to compare what students in that group pay after aid with their family incomes.
+
 
 ```{=html}
 <figure id="figure-r3" class="rayan-chart">
@@ -157,26 +177,6 @@ Figure R3 shows why I kept net price separate from the prediction target. At Cal
 
 
 ### What improved prediction?
-
-Figure R4 shows how all three linear regressions compared with the no-change baseline. The baseline had the lowest error on the later years.
-
-```{=html}
-<figure id="figure-r4" class="rayan-chart">
-<div class="chart-viewport" role="group" aria-label="Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error."></div>
-<script class="rayan-chart-spec" type="application/json">{"config":{"view":{"continuousWidth":300,"continuousHeight":300,"stroke":null},"axis":{"gridColor":"#B8BEC5","labelColor":"#14161A","titleColor":"#14161A"},"font":"Inter, system-ui, sans-serif","legend":{"labelColor":"#14161A","titleColor":"#14161A"},"title":{"color":"#14161A"}},"layer":[{"mark":{"type":"bar","color":"#546873"},"encoding":{"x":{"field":"mae","title":"MAE (percentage points)","type":"quantitative"},"y":{"field":"model","sort":null,"title":null,"type":"nominal"}}},{"mark":{"type":"text","align":"left","dx":5},"encoding":{"color":{"value":"#14161A"},"text":{"field":"mae","format":".2f","type":"quantitative"},"x":{"field":"mae","title":"MAE (percentage points)","type":"quantitative"},"y":{"field":"model","sort":null,"title":null,"type":"nominal"}}}],"background":"transparent","data":{"name":"data-48098ec300faa9b3873f80e87932b966"},"description":"Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error.","height":340,"title":"Figure R4. Linear models vs. baseline","width":"container","$schema":"https://vega.github.io/schema/vega-lite/v6.4.1.json","datasets":{"data-48098ec300faa9b3873f80e87932b966":[{"model":"No-change baseline","mae":0.8271501622890884},{"model":"OLS: burden","mae":1.379581516367767},{"model":"OLS: + growth","mae":1.502994965130679},{"model":"OLS: + growth + housing","mae":1.4773352215988749}]}}</script>
-<figcaption><strong>Figure R4.</strong> Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error.</figcaption>
-</figure>
-```
-Housing capacity improved the growth regression by **0.026 points** of MAE on 2023–2024. The revised model still missed by about **1.48 points**, compared with **0.83** for the baseline. Figure R5 puts this feature in context by showing that the average campus-level housing ratio was higher at UCs than at CSUs.
-
-```{=html}
-<figure id="figure-r5" class="rayan-chart">
-<div class="chart-viewport" role="group" aria-label="Average institution-controlled beds per 100 students across campuses in each university system."></div>
-<script class="rayan-chart-spec" type="application/json">{"config":{"view":{"continuousWidth":300,"continuousHeight":300,"stroke":null},"axis":{"gridColor":"#B8BEC5","labelColor":"#14161A","titleColor":"#14161A"},"font":"Inter, system-ui, sans-serif","legend":{"labelColor":"#14161A","titleColor":"#14161A"},"title":{"color":"#14161A"}},"data":{"name":"data-8a0c57e604bb5c30f7a4218c9afe5c85"},"mark":{"type":"line","strokeWidth":3.5},"background":"transparent","description":"Average institution-controlled beds per 100 students across campuses in each university system.","encoding":{"color":{"field":"system","legend":{"orient":"top"},"scale":{"domain":["UC","CSU"],"range":["#185979","#795018"]},"title":null,"type":"nominal"},"x":{"axis":{"labelAngle":0},"field":"year","title":null,"type":"ordinal"},"y":{"field":"beds_per_100_students","title":"Beds per 100 students","type":"quantitative"}},"height":340,"title":"Figure R5. Institution-controlled housing capacity","width":"container","$schema":"https://vega.github.io/schema/vega-lite/v6.4.1.json","datasets":{"data-8a0c57e604bb5c30f7a4218c9afe5c85":[{"year":2015,"system":"CSU","burden":32.07763346279729,"beds_per_100_students":16.571969508214462},{"year":2015,"system":"UC","burden":46.028941650093856,"beds_per_100_students":33.13592189419805},{"year":2016,"system":"CSU","burden":31.250066741342035,"beds_per_100_students":16.805075047335666},{"year":2016,"system":"UC","burden":44.67525864260569,"beds_per_100_students":34.37327236015442},{"year":2017,"system":"CSU","burden":30.733530307118993,"beds_per_100_students":16.593782646639553},{"year":2017,"system":"UC","burden":42.695855874897205,"beds_per_100_students":34.192994051934534},{"year":2018,"system":"CSU","burden":29.826243380369814,"beds_per_100_students":17.96917460124995},{"year":2018,"system":"UC","burden":41.102406880855206,"beds_per_100_students":35.697041847272544},{"year":2019,"system":"CSU","burden":29.073817928686267,"beds_per_100_students":18.54629982429069},{"year":2019,"system":"UC","burden":39.608556979449,"beds_per_100_students":35.95744819339351},{"year":2020,"system":"CSU","burden":27.210724586787897,"beds_per_100_students":18.974124771706848},{"year":2020,"system":"UC","burden":38.516208031086,"beds_per_100_students":36.23372766652176},{"year":2021,"system":"CSU","burden":27.039712061659237,"beds_per_100_students":18.97927297138234},{"year":2021,"system":"UC","burden":38.57502407323741,"beds_per_100_students":37.702041593639734},{"year":2022,"system":"CSU","burden":26.080734853660147,"beds_per_100_students":20.368815053707436},{"year":2022,"system":"UC","burden":36.639011582487726,"beds_per_100_students":39.76119606441171},{"year":2023,"system":"CSU","burden":26.02640051180365,"beds_per_100_students":20.94826726946685},{"year":2023,"system":"UC","burden":36.94165775026139,"beds_per_100_students":41.77699779405741},{"year":2024,"system":"CSU","burden":26.565461927671407,"beds_per_100_students":20.656699472566896},{"year":2024,"system":"UC","burden":38.58300649006893,"beds_per_100_students":40.70407367332665}]}}</script>
-<figcaption><strong>Figure R5.</strong> Average institution-controlled beds per 100 students across campuses in each university system.</figcaption>
-</figure>
-```
-
 
 The initial depth-3 tree split entirely on current burden and missed by **1.48 points**. In Figure R6, follow the left branch when the displayed condition holds. Each leaf shows the average observed next-year burden among the training rows assigned to that leaf. The result supports the expectation that current burden is informative.
 
@@ -198,7 +198,7 @@ At a minimum of 10 rows per leaf, raising maximum depth from 1 to 5 lowered vali
 ```
 
 
-Figure R8 lets you vary the tree depth and minimum leaf size. Points above the diagonal are overpredictions, and points below it are underpredictions. Points can line up in horizontal bands because every campus-year in the same leaf gets the same estimate. The baseline follows each individual campus’s current burden directly, which helps when year-to-year changes are small.
+Figure R8 lets you vary the tree depth and minimum leaf size. Points above the diagonal are overpredictions, and points below it are underpredictions. Points can line up in horizontal bands because every campus-year in the same leaf gets the same estimate. The baseline follows each individual campus’s current burden directly, which helps when year-to-year changes are small. The lowest validation error occurred at depth 5 with at least 10 observations per leaf (MAE 1.31 percentage points), though, as previously mentioned, the no-change baseline remained more accurate (0.83)
 
 ```{=html}
 <figure id="figure-r8" class="rayan-chart">
@@ -210,18 +210,20 @@ Figure R8 lets you vary the tree depth and minimum leaf size. Points above the d
 
 ## Limitations
 
-- **The target is a proxy.** Published cost divided by statewide median income captures how sticker price moves relative to income. It misses individual aid, local income differences, and what families have left after other expenses. System averages describe the typical campus with equal weights.
-- **The years behaved differently.** Burden rose in about 15% of training rows and 64% of validation rows. This shift may help explain why models fitted on the earlier years missed more often later. Campus rows also share a statewide income value within each year, so 64 validation rows represent only two distinct target years.
-- **Later years were reused.** Comparing and selecting tree settings on 2023–2024 can make the best observed tree score optimistic. The earlier rolling comparison helps show sensitivity to the split, and an untouched later target year would provide an independent check.
+- **The target is an estimate.** Published cost divided by statewide median income captures how sticker price moves relative to income. It misses individual aid, local income differences, and what families have left after other expenses. System averages describe the typical campus with equal weights.
+- **The years behaved differently.** The models were trained during a different pattern of change. Burden increased from one year to the next in only 15% of training observations (target years 2017–2022), compared with 64% of validation observations (2023–2024). The models therefore learned mostly from years when published college costs were stable or falling relative to family income, then predicted years when burden increased more often. This difference may help explain their weaker later predictions. Also, all campuses use the same statewide income estimate within a year, so their burden changes are partly connected. Although validation included 64 campus-year rows, it covered only two target years, limiting what we can conclude about performance in other periods.
+
+- **The same years were used to choose and evaluate the best tree.** I tested 15 settings on 2023–2024 and selected the lowest error, so the winning setting may work especially well for those years. Earlier checks showed that OLS results varied across periods, but I did not repeat those checks for trees. A new year that played no role in model selection would provide a more independent test.
+
 - **Housing measures are coarse.** Beds per 100 students measure capacity. The measure omits waiting lists, rent, and who can access a bed. Agreement documentation captures what the search could verify and when. It does not measure enforcement, provisions, or housing actually delivered. The seven documented campuses are too few to support a causal conclusion.
 
 ## Discussion and next steps
 
-For these campuses, I would use the current burden as the starting estimate of next year’s burden. To test whether an added model earns its place, I would tune settings on earlier rolling windows and reserve a later academic year for a final comparison. I would also compare net-price burden within income brackets to see whether the published-cost result holds for aided students.
+For these campuses, I would use the current burden as a starting estimate for their next year’s burden. To test whether an added model earns its place, I would tune settings on earlier rolling windows and reserve a later academic year for a final comparison. I would also compare net-price burden within income brackets to see whether the published-cost result holds for aided students.
 
-Housing partnerships remain a policy option worth studying. A follow-up for Cal Poly and other CSU campuses could record what partners actually delivered, when beds became available, what students paid, and which students could access them. Those outcomes would address questions that the documented agreement indicator and the overall cost-of-attendance ratio leave open.
+Housing partnerships remain a policy option worth studying for Cal Poly and other CSU campuses. A follow-up could examine whether students pay less in rent, find housing more easily, and report greater satisfaction with university housing. These outcomes would provide a more direct assessment of potential benefits rather than predicting total college cost burden alone without additional context and feasibility.
 
-Figure R9 extends the latest campus cost-growth and income-growth rates through 2036 using separate UC and CSU regressions. Under those assumptions, average burden ends near 43% for UC and 22% for CSU. Because the growth models lost to the baseline on recent data, the extension is best read as a conditional scenario whose results depend on holding those latest rates fixed.
+Figure R9 extends the latest campus cost-growth and income-growth rates through 2036 using separate UC and CSU regressions, showing a predictive increase in cost over the years, while the CSU system shows their cost burden overall going down over the forecoming years.  Under those assumptions, average burden ends near 43% for UC and 22% for CSU. Because the growth models lost to the baseline on recent data, the extension is best read as a conditional scenario whose results depend on holding those latest rates fixed.
 
 ```{=html}
 <figure id="figure-r9" class="rayan-chart">
@@ -234,9 +236,9 @@ Figure R9 extends the latest campus cost-growth and income-growth rates through 
 | Decision | Alternative considered | Why I chose it and what I would revisit |
 |---|---|---|
 | Model a percentage of income | Predict dollar cost alone | Preserves the relationship between price and income. I would keep the ratio and add separate net-price outcomes. |
-| Split by target year | Randomly split campus-years | Matches the forecasting task. I would select settings inside earlier rolling windows before testing a later year. |
-| Use regression trees and a small search grid | Classify burden as high or low, or search a larger grid | Regression preserves the size of each change. A small grid is easier to interpret with 192 training rows. |
-| Compare level and change targets | Fit only the next-year level | The change model directly tests whether learning deviations can improve on the baseline. I would compare it again on a fresh year. |
+| Split by target year | Randomly split campus-years | Matches the forecasting task (predicting cost burden next year from info this year). I would select settings inside earlier rolling windows before testing a later year. |
+| Use regression trees and a small search grid | Classify burden with classifiers (high or low), or search a larger grid | Regression preserves the size of each change. A small grid is easier to interpret with 192 training rows. |
+| Compare level and change targets | Fit only the next-year level | The change model directly tests whether learning deviations can improve on the baseline.|
 
 : **Table R3. Modeling decisions and alternatives.**
 
@@ -244,9 +246,29 @@ Figure R9 extends the latest campus cost-growth and income-growth rates through 
 
 - **Cost of attendance.** National Center for Education Statistics, IPEDS [Data Center](https://nces.ed.gov/ipeds/use-the-data) and [Complete Data Files](https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx). The 2020 cost figures use the [IC2020 academic-year extract](https://nces.ed.gov/ipeds/datacenter/data/IC2020_AY.zip).
 - **Family income.** California Department of Finance [median household and family income workbook](https://dof.ca.gov/media/docs/forecasting/economics/economic-indicators/income/Median_Household_and_Family_Income_Nominal.xlsx).
-- **Housing capacity, enrollment, and net price.** IPEDS Institutional Characteristics and Fall Enrollment extracts supply the beds and enrollment series. Student Financial Aid and Cost of Attendance extracts supply net price. The notebook’s data store the specific ZIP URLs and extracts by row.
+- **Housing capacity, enrollment, and net price.** -
+
+- **Housing capacity:** IPEDS Institutional Characteristics files,
+  from [IC2015](https://nces.ed.gov/ipeds/complete-data-files/IC2015.zip)
+  through [IC2023](https://nces.ed.gov/ipeds/complete-data-files/IC2023.zip),
+  plus [COST1_2024](https://nces.ed.gov/ipeds/complete-data-files/COST1_2024.zip),
+  supply institution-controlled bed counts.
+
+- **Enrollment:** IPEDS Fall Enrollment files,
+  from [EF2015A](https://nces.ed.gov/ipeds/complete-data-files/EF2015A.zip)
+  through [EF2024A](https://nces.ed.gov/ipeds/complete-data-files/EF2024A.zip),
+  supply total fall enrollment.
+
+- **Net price:** IPEDS Student Financial Aid files,
+  from [SFA1516](https://nces.ed.gov/ipeds/datacenter/data/SFA1516.zip)
+  through [SFA2223](https://nces.ed.gov/ipeds/datacenter/data/SFA2223.zip),
+  plus [COST2_2024](https://nces.ed.gov/ipeds/complete-data-files/COST2_2024.zip),
+  supply the retrieved income-bracket net prices for academic years
+  2015–16 through 2023–24.
+  
 - **Agreements.** The notebook’s agreement inventory documents the screening criteria, reference dates, and campus sources. Examples include the [UC Berkeley city agreement](https://news.berkeley.edu/2021/07/14/new-agreement-with-city-sets-fresh-tone-in-town-gown-relations/) and the [UC Davis memorandum of understanding](https://campusplanning.ucdavis.edu/lrdp-mou).
-- **Analysis and presentation.** Python, pandas, NumPy, scikit-learn, Matplotlib, Altair, and Quarto. The companion *California Public University Affordability Notebook* contains the analysis and embedded data. ChatGPT helped organize and style this report. The reported results come from the notebook and from rerunning the report’s analysis against the notebook data.
+
+- **Analysis and presentation.** Python packages: pandas, NumPy, scikit-learn, Matplotlib, Altair, and Quarto. The companion *California Public University Affordability Notebook* contains the analysis and embedded data.
 
 
 ```{=html}
