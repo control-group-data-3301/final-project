@@ -128,9 +128,11 @@ Interestingly, across earlier-year checks predicting 2020–2022 using only prio
 <figcaption><strong>Figure R4.</strong> Validation error for the no-change baseline and three linear regressions. A shorter bar means lower average error.</figcaption>
 </figure>
 ```
-Housing capacity improved the growth regression by **0.026 points** of MAE on 2023–2024. The revised model still missed by about **1.48 points**, compared with **0.83** for the baseline. Figure R5 puts this feature in context by showing that the average campus-level housing ratio was higher at UCs than at CSUs.
+Housing capacity improved the growth regression by **0.026 points** of MAE in 2023–2024. The revised model still missed by about **1.48 points**, compared with **0.83** for the baseline. 
 
-Figure R4 shows how all three linear regressions compared with the no-change baseline. The baseline had the lowest error on the later years.
+Figure R4 shows how all three linear regressions compared with the no-change baseline. The baseline had the lowest error in the later years.
+
+Figure R5 puts this feature in context by showing that the average campus-level housing ratio was higher at UCs than at CSUs.
 
 ```{=html}
 <figure id="figure-r5" class="rayan-chart">
@@ -144,7 +146,7 @@ Figure R4 shows how all three linear regressions compared with the no-change bas
 
 ### Historical burden and net price
 
-Figure R1 shows that from 2015 to 2022, average published burden fell about 9 percentage points at UCs and 6 at CSUs as California median family income rose from $73,581 to $104,823. In 2024–25 average burden was **38.6% at UCs** and **26.6% at CSUs**. Each campus has equal weight in the system averages.
+Figure R1 shows that from 2015 to 2022, average published burden fell about 9 percentage points at UCs and 6 at CSUs as California median family income rose from $73,581 to $104,823. In 2024–25, the average burden was **38.6% at UCs** and **26.6% at CSUs**. Each campus has equal weight in the system averages.
 
 ```{=html}
 <figure id="figure-r1" class="rayan-chart">
@@ -246,7 +248,6 @@ Figure R9 extends the latest campus cost-growth and income-growth rates through 
 
 - **Cost of attendance.** National Center for Education Statistics, IPEDS [Data Center](https://nces.ed.gov/ipeds/use-the-data) and [Complete Data Files](https://nces.ed.gov/ipeds/datacenter/DataFiles.aspx). The 2020 cost figures use the [IC2020 academic-year extract](https://nces.ed.gov/ipeds/datacenter/data/IC2020_AY.zip).
 - **Family income.** California Department of Finance [median household and family income workbook](https://dof.ca.gov/media/docs/forecasting/economics/economic-indicators/income/Median_Household_and_Family_Income_Nominal.xlsx).
-- **Housing capacity, enrollment, and net price.** -
 
 - **Housing capacity:** IPEDS Institutional Characteristics files,
   from [IC2015](https://nces.ed.gov/ipeds/complete-data-files/IC2015.zip)
