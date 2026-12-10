@@ -77,3 +77,5 @@ One of my biggest limitations was the amount of data I had. I only had 70 observ
 ## Sources and tools
 
 This analysis was done using Python, pandas, NumPy, Altair, scikit-learn, in Google Colab, and published using Quarto, with raw data from the Zillow Research team and CollegeFootballData. ChatGPT was used to help with my code.
+
+My Notebook: https://colab.research.google.com/drive/1X7Zaj0AzNrA3gcsH2-4t3SupQYgvJQtW?usp=sharing
