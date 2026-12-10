@@ -8,6 +8,9 @@ project:
     - "Jaxon/data/**"
     - "Jaxon/scripts/**"
     - "Jaxon/code/**"
+    - "Combined/data/**"
+    - "Combined/scripts/**"
+    - "Combined/code/**"
   render:
     - index.qmd
     - Omar/index.qmd
