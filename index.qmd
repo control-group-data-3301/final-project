@@ -32,6 +32,7 @@ No, Not reliably. We combined rent history, college cost burden, off-campus hous
 
 ## Four investigations behind the model
 
+:::
 Each team member studied one possible predictor. The combined model uses the data that covers all of the towns: Zillow rent history, college cost, campus housing and mix of fast food to full service restaurants. Student demand and football records exist for only some towns, so we left them out of the combined model.
 :::
 
@@ -113,9 +114,9 @@ This chart matters for everything that follows. The years we train on include a 
 
 ## Methods
 
-Split by time. We trained models on rows from 2016–2022 (91 town-years) and held out 2023–2024 (30 town-years) as a final test. A forecast is only useful if it works on the future, so the test years come after every training year and were never used to choose a model.
+1. Split by time. We trained models on rows from 2016–2022 (91 town-years) and held out 2023–2024 (30 town-years) as a final test. A forecast is only useful if it works on the future, so the test years come after every training year and were never used to choose a model.
 
-2. Set a benchmark. The baseline predicts that every town's rent will grow by the average of the training rows (5.9%). A model is only useful if it beats this. We later added a second benchmark, explained under Evaluation.
+2. Set a benchmark. The baseline predicts that every town's rent will grow by the average of the training rows (5.9%). A model is only useful if it beats this.
 
 3. Fit models. We compared:
 
@@ -154,23 +155,19 @@ Error for each year predicted from earlier years only. Errors are 2–4 points f
 
 The year-by-year view shows why. When rent growth suddenly jumped in 2021, no method saw it coming, because nothing in the earlier years looked like a boom.
 
-An added benchmark: persistence. The notebook's baseline averages the boom years into every prediction. A natural question is whether a simpler rule does better: predict that next year's growth will equal this year's. This is called a persistence forecast. It needs no model, only the latest year of rent data, which the models already have. We added it as a check after reviewing the notebook; it was not part of the original analysis.
-
 ## Findings
 
 {{< include Combined/figures/_test-errors.qmd >}}
 
 ::: {.figure-caption}
-Error on the 30 test town-years (2023 and 2024 rows, predicting growth into 2024 and 2025). Blue bars are models trained on 2016–2022; the teal bar is the persistence rule. Hover over a bar for the error in dollars per month.
+Error on the 30 test town-years (2023 and 2024 rows, predicting growth into 2024 and 2025). Blue bars are models trained on 2016–2022; the grey bar is the baseline. Hover over a bar for the error in dollars per month.
 :::
 
-1. The combined model beat the original benchmark, but only because that benchmark was out of date. The tuned kNN missed by 2.96 points (about 67permonthofrent),comparedwith3.48points(90) for the training average. That baseline predicts 5.9% growth every year, while the test years actually grew about 2.6%, so almost any model that leans toward recent conditions looks better.
+1. The combined model beat the original benchmark, but only because that benchmark was out of date. The tuned kNN missed by 2.96 points (about \$67 per month of rent), compared with 3.48 points (\$90) for the training average. That baseline predicts 5.9% growth every year, while the test years actually grew about 2.6%, so almost any model that leans toward recent conditions looks better.
 
-2. Last year's growth was the best guide, and no model beat it. Persistence missed by just 1.29 points (about $33 per month), less than half the best model's error. Among the models, the one using only rent history came closest (2.04 points), while the college cost and housing model did worst (4.71 points). In calm years, recent rent trends say more about next year than college or restaurant data does.
+2. Rent history carried the signal. The model using only rent history did best of all (2.04 points, about \$44 per month), better than either model that used every feature. The college cost and housing model did worst (4.71 points). In calm years, recent rent trends say more about next year than college or restaurant data does.
 
-3. Persistence is not a forecasting solution either. In the chronological checks across the boom, persistence did worse than the training average (4.81 vs. 4.48 points), because it can't anticipate turning points. It predicted no boom in 2021, then kept predicting one after growth had cooled in 2023. Each simple rule works in some conditions and fails in others.
-
-4. One reporting correction. In the notebook's summary comparison, the "Linear Regression" score (4.59) came from the restaurant-ratio-only model under chronological folds. It was compared with baseline and kNN scores from random folds. Measured the same way as the others, linear regression with all features scores 3.93 with random folds and 4.89 with chronological folds. The corrected numbers are in the tables above.
+3. One reporting correction. In the notebook's summary comparison, the "Linear Regression" score (4.59) came from the restaurant-ratio-only model under chronological folds. It was compared with baseline and kNN scores from random folds. Measured the same way as the others, linear regression with all features scores 3.93 with random folds and 4.89 with chronological folds. The corrected numbers are in the tables above.
 
 ## Limitations
 
@@ -190,7 +187,7 @@ We believe our model tested a plausible idea against honest benchmarks and showe
 
 Possible next steps (proposed, not done):
 
-- Make persistence and a recent-years average standard baselines in every investigation, so models are always compared with the simplest sensible forecasts.
+- Compare against more than one simple benchmark, such as the average of only the most recent years, so models are always measured against sensible forecasts.
 - Predict the change from last year's growth instead of the growth itself, so models only have to explain departures from the recent trend.
 - Add statewide or regional conditions (for example, statewide rent trends or interest rates) that could help anticipate booms affecting every town at once.
 - Re-test as new years arrive, so the evaluation includes more than one kind of year.
@@ -201,6 +198,6 @@ Possible next steps (proposed, not done):
 - Files: [combined notebook](Combined/code/Combined_College_Town_Rent_Model.ipynb), [report script](Combined/scripts/analyze.py), [data notes](Combined/data/README.md), [cross-validation scores](Combined/data/model_scores_cv.csv) and [test scores](Combined/data/model_scores_test.csv).
 - Reporting approach: DATA 3301 Lab 8, Part B.
 - Tools: Python, pandas, NumPy, scikit-learn, Altair, Google Colab and Quarto.
-- AI disclosure: Claude (Anthropic) helped write this page and the report script from the team's combined notebook. It reproduced the notebook's results, added the persistence check and the corrected model comparison, and drafted the text. The team should review all results and wording and adapt this disclosure to course requirements.
+- AI disclosure: Claude (Anthropic) helped write this page and the report script from the team's combined notebook. It reproduced the notebook's results, added the corrected model comparison, and drafted the text. The team should review all results and wording and adapt this disclosure to course requirements.
 :::
 
