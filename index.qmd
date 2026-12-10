@@ -28,6 +28,7 @@ Our group wanted to better understand affordability in California college towns.
 
 ::: {.finding-panel}
 No, Not reliably. We combined rent history, college cost burden, off-campus housing demand, the mix of fast-food to full-service restaurants for 15 California college towns for years ranging from 2016 to 2024. The best combined model predicted 2024-2025 rent growth with a typical error of 3.0 percentage points. That beat our baseline which is the average rent growth of all years used during training (3.5 points).:::
+:::
 
 ## Four investigations behind the model
 
