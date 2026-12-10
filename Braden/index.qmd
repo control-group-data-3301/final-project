@@ -1,26 +1,262 @@
 ---
 title: "Does a college football team’s win percentage predict next year’s rent growth?"
-author: "Braden O'Connell"
+author: "Braden O'Donnell"
 ---
-
-This page is reserved for Braden’s individual research report.
 
 ## Summary
 
-## Research question
+I wanted to see whether a college football team's win percentage could help predict rental growth in its city the following year. My results were mixed: the mean baseline performed best during random cross-validation, but tuned KNN performed best on the held-out 2023–2024 football seasons. Its test RMSE was 2.344 percentage points, compared with 3.065 for the baseline. This is one small test set, so I cannot say how well the model will perform in the future or whether football causes rent to change.
 
-Does a college football team’s win percentage predict next year’s rent growth?
+## Why football and rent?
 
-## Data
+Our group is studying economic stability and affordability in California college towns. I chose to look at football performance and rental growth because I wanted to see if a team's success could help predict changes in housing costs near the university. My question is: **Does a college football team's win percentage help predict the following year's rental growth in California college towns?**
 
-## Methods
+I started by combining rent and football records, then looked for patterns before building models. After comparing my models, I investigated whether the way I evaluated them changed the results.
 
-## Evaluation
+## Collecting and preparing the data
 
-## Findings
+I used [Zillow's city rental data](https://files.zillowstatic.com/research/public_csvs/zori/City_zori_uc_sfrcondomfr_sm_month.csv) because I needed rent estimates for multiple California college towns over several years. I started by keeping 15 cities. The original data had a separate column for each month, so I changed it into a format with one row per city and month.
 
-## Limitations
+I then calculated the average rent for each city and year. I only used yearly averages with all 12 months of data so I wasn't comparing complete years with incomplete ones. I calculated how much the average changed from the previous year, both in dollars and as a percentage. I focused on percentage growth because rent prices are different across cities, and I wanted to compare how quickly rents were changing rather than just comparing prices.
 
-## Discussion and next steps
+I originally used the [CollegeFootballData API](https://api.collegefootballdata.com/records) to collect wins, losses, and games played for the teams I wanted to study. I saved the yearly records in Google Drive so I wouldn't have to make API requests every time I ran the notebook. I kept the eight teams that matched cities in my rental data, and calculated win percentage as wins divided by games played. I used win percentage instead of total wins because teams sometimes play different numbers of games.
+
+I combined the datasets using city and football season. Each football season was matched with rental growth in the following calendar year. For example, a team's performance in 2022 is matched with how much rent changed from 2022 to 2023. I removed rows missing win percentage or rental growth and created a winning-record variable: 1 means more wins than losses, and 0 means .500 or below.
+
+My final dataset has **70 observations and 13 columns** from eight teams, with football seasons from 2015 through 2024. I checked it for missing values and duplicate team-season records and found none. Some cities had less rental data than others. For example, earlier San Luis Obispo rent data was incomplete, so Cal Poly has six observations, from 2019 through 2024. I did not record how many rows were unmatched or removed during the join.
+
+## Exploring the data
+
+I started by looking at summary statistics to get a general idea of my data before comparing variables. The average football win percentage was about 49%, while average following-year rental growth was 4.67%. Rent growth ranged from -1.30% to 16.05%, so some city-years had decreases while others had much larger increases.
+
+I made scatterplots to see if football performance had a noticeable relationship with rental growth the following year. The correlation between win percentage and rent growth was 0.046, very close to zero. Figure 1 shows the team-seasons behind that result. The relationship could differ across cities or years, and this comparison does not establish cause and effect.
+
+```{=html}
+
+<style>
+  #altair-viz-05e048403e5e4e1d96e405d086c2d095.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-05e048403e5e4e1d96e405d086c2d095.vega-embed details,
+  #altair-viz-05e048403e5e4e1d96e405d086c2d095.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-05e048403e5e4e1d96e405d086c2d095"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-05e048403e5e4e1d96e405d086c2d095") {
+      outputDiv = document.getElementById("altair-viz-05e048403e5e4e1d96e405d086c2d095");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-05d4f40504bc8874ed8e2d881fe2b029"}, "mark": {"type": "circle", "size": 60}, "encoding": {"color": {"field": "Team", "type": "nominal"}, "tooltip": [{"field": "Team", "type": "nominal"}, {"field": "Season", "type": "quantitative"}, {"field": "Win_Pct", "type": "quantitative"}, {"field": "Rent_Growth_Pct", "type": "quantitative"}], "x": {"field": "Win_Pct", "title": "Football Win Percentage", "type": "quantitative"}, "y": {"field": "Rent_Growth_Pct", "title": "Following-Year Rent Growth (%)", "type": "quantitative"}}, "title": "Win Percentage and Following-Year Rent Growth", "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-05d4f40504bc8874ed8e2d881fe2b029": [{"City": "Berkeley", "Team": "California", "Season": 2017, "Year": 2018, "Wins": 5, "Losses": 7, "Games": 12, "Win_Pct": 0.4166666666666667, "Winning_Record": 0, "Previous_Rent": 2481.294504568791, "Average_Rent": 2532.247279743482, "Rent_Increase": 50.95277517469094, "Rent_Growth_Pct": 2.053475517753815}, {"City": "Berkeley", "Team": "California", "Season": 2018, "Year": 2019, "Wins": 7, "Losses": 6, "Games": 13, "Win_Pct": 0.5384615384615384, "Winning_Record": 1, "Previous_Rent": 2532.247279743482, "Average_Rent": 2570.1829537212893, "Rent_Increase": 37.935673977807255, "Rent_Growth_Pct": 1.4981030597315976}, {"City": "Berkeley", "Team": "California", "Season": 2019, "Year": 2020, "Wins": 8, "Losses": 5, "Games": 13, "Win_Pct": 0.6153846153846154, "Winning_Record": 1, "Previous_Rent": 2570.1829537212893, "Average_Rent": 2552.7059346582714, "Rent_Increase": -17.477019063017906, "Rent_Growth_Pct": -0.6799912448922543}, {"City": "Berkeley", "Team": "California", "Season": 2020, "Year": 2021, "Wins": 1, "Losses": 3, "Games": 4, "Win_Pct": 0.25, "Winning_Record": 0, "Previous_Rent": 2552.7059346582714, "Average_Rent": 2553.5881095965965, "Rent_Increase": 0.882174938325079, "Rent_Growth_Pct": 0.03455842391979925}, {"City": "Berkeley", "Team": "California", "Season": 2021, "Year": 2022, "Wins": 5, "Losses": 7, "Games": 12, "Win_Pct": 0.4166666666666667, "Winning_Record": 0, "Previous_Rent": 2553.5881095965965, "Average_Rent": 2696.6280846472496, "Rent_Increase": 143.03997505065308, "Rent_Growth_Pct": 5.601528864937025}, {"City": "Berkeley", "Team": "California", "Season": 2022, "Year": 2023, "Wins": 4, "Losses": 8, "Games": 12, "Win_Pct": 0.3333333333333333, "Winning_Record": 0, "Previous_Rent": 2696.6280846472496, "Average_Rent": 2715.836885824307, "Rent_Increase": 19.208801177057467, "Rent_Growth_Pct": 0.7123266751696018}, {"City": "Berkeley", "Team": "California", "Season": 2023, "Year": 2024, "Wins": 6, "Losses": 7, "Games": 13, "Win_Pct": 0.46153846153846156, "Winning_Record": 0, "Previous_Rent": 2715.836885824307, "Average_Rent": 2713.746518026797, "Rent_Increase": -2.0903677975102255, "Rent_Growth_Pct": -0.07696956354121245}, {"City": "Berkeley", "Team": "California", "Season": 2024, "Year": 2025, "Wins": 6, "Losses": 7, "Games": 13, "Win_Pct": 0.46153846153846156, "Winning_Record": 0, "Previous_Rent": 2713.746518026797, "Average_Rent": 2764.9695385437612, "Rent_Increase": 51.223020516964425, "Rent_Growth_Pct": 1.8875388757461915}, {"City": "Davis", "Team": "UC Davis", "Season": 2018, "Year": 2019, "Wins": 10, "Losses": 3, "Games": 13, "Win_Pct": 0.7692307692307693, "Winning_Record": 1, "Previous_Rent": 1654.971174039921, "Average_Rent": 1742.485191764233, "Rent_Increase": 87.514017724312, "Rent_Growth_Pct": 5.287948158678986}, {"City": "Davis", "Team": "UC Davis", "Season": 2019, "Year": 2020, "Wins": 5, "Losses": 7, "Games": 12, "Win_Pct": 0.4166666666666667, "Winning_Record": 0, "Previous_Rent": 1742.485191764233, "Average_Rent": 1784.423242169624, "Rent_Increase": 41.938050405391095, "Rent_Growth_Pct": 2.406795225784939}, {"City": "Davis", "Team": "UC Davis", "Season": 2020, "Year": 2021, "Wins": 3, "Losses": 2, "Games": 5, "Win_Pct": 0.6, "Winning_Record": 1, "Previous_Rent": 1784.423242169624, "Average_Rent": 1874.4673739993586, "Rent_Increase": 90.04413182973462, "Rent_Growth_Pct": 5.046119648175665}, {"City": "Davis", "Team": "UC Davis", "Season": 2021, "Year": 2022, "Wins": 8, "Losses": 4, "Games": 12, "Win_Pct": 0.6666666666666666, "Winning_Record": 1, "Previous_Rent": 1874.4673739993586, "Average_Rent": 2014.7685726442942, "Rent_Increase": 140.30119864493554, "Rent_Growth_Pct": 7.484856796711766}, {"City": "Davis", "Team": "UC Davis", "Season": 2022, "Year": 2023, "Wins": 6, "Losses": 5, "Games": 11, "Win_Pct": 0.5454545454545454, "Winning_Record": 1, "Previous_Rent": 2014.7685726442942, "Average_Rent": 2123.912207782892, "Rent_Increase": 109.1436351385978, "Rent_Growth_Pct": 5.417179750592974}, {"City": "Davis", "Team": "UC Davis", "Season": 2023, "Year": 2024, "Wins": 7, "Losses": 4, "Games": 11, "Win_Pct": 0.6363636363636364, "Winning_Record": 1, "Previous_Rent": 2123.912207782892, "Average_Rent": 2184.4699050837016, "Rent_Increase": 60.55769730080965, "Rent_Growth_Pct": 2.8512335434064187}, {"City": "Davis", "Team": "UC Davis", "Season": 2024, "Year": 2025, "Wins": 11, "Losses": 3, "Games": 14, "Win_Pct": 0.7857142857142857, "Winning_Record": 1, "Previous_Rent": 2184.4699050837016, "Average_Rent": 2237.048259023672, "Rent_Increase": 52.578353939970384, "Rent_Growth_Pct": 2.406915921231506}, {"City": "Fresno", "Team": "Fresno State", "Season": 2015, "Year": 2016, "Wins": 3, "Losses": 9, "Games": 12, "Win_Pct": 0.25, "Winning_Record": 0, "Previous_Rent": 951.5555128953215, "Average_Rent": 991.1195378610655, "Rent_Increase": 39.56402496574401, "Rent_Growth_Pct": 4.1578262570684466}, {"City": "Fresno", "Team": "Fresno State", "Season": 2016, "Year": 2017, "Wins": 1, "Losses": 11, "Games": 12, "Win_Pct": 0.08333333333333333, "Winning_Record": 0, "Previous_Rent": 991.1195378610655, "Average_Rent": 1047.061626241456, "Rent_Increase": 55.94208838039049, "Rent_Growth_Pct": 5.644333124652055}, {"City": "Fresno", "Team": "Fresno State", "Season": 2017, "Year": 2018, "Wins": 10, "Losses": 4, "Games": 14, "Win_Pct": 0.7142857142857143, "Winning_Record": 1, "Previous_Rent": 1047.061626241456, "Average_Rent": 1110.04585502612, "Rent_Increase": 62.98422878466408, "Rent_Growth_Pct": 6.01533159139381}, {"City": "Fresno", "Team": "Fresno State", "Season": 2018, "Year": 2019, "Wins": 12, "Losses": 2, "Games": 14, "Win_Pct": 0.8571428571428571, "Winning_Record": 1, "Previous_Rent": 1110.04585502612, "Average_Rent": 1192.990134529112, "Rent_Increase": 82.944279502992, "Rent_Growth_Pct": 7.472148932175443}, {"City": "Fresno", "Team": "Fresno State", "Season": 2019, "Year": 2020, "Wins": 4, "Losses": 8, "Games": 12, "Win_Pct": 0.3333333333333333, "Winning_Record": 0, "Previous_Rent": 1192.990134529112, "Average_Rent": 1266.2031154930937, "Rent_Increase": 73.21298096398164, "Rent_Growth_Pct": 6.136930964050235}, {"City": "Fresno", "Team": "Fresno State", "Season": 2020, "Year": 2021, "Wins": 3, "Losses": 3, "Games": 6, "Win_Pct": 0.5, "Winning_Record": 0, "Previous_Rent": 1266.2031154930937, "Average_Rent": 1469.4575345815308, "Rent_Increase": 203.2544190884371, "Rent_Growth_Pct": 16.052276021235688}, {"City": "Fresno", "Team": "Fresno State", "Season": 2021, "Year": 2022, "Wins": 10, "Losses": 3, "Games": 13, "Win_Pct": 0.7692307692307693, "Winning_Record": 1, "Previous_Rent": 1469.4575345815308, "Average_Rent": 1625.251327899603, "Rent_Increase": 155.79379331807218, "Rent_Growth_Pct": 10.602129673821354}, {"City": "Fresno", "Team": "Fresno State", "Season": 2022, "Year": 2023, "Wins": 10, "Losses": 4, "Games": 14, "Win_Pct": 0.7142857142857143, "Winning_Record": 1, "Previous_Rent": 1625.251327899603, "Average_Rent": 1707.9081867970083, "Rent_Increase": 82.6568588974053, "Rent_Growth_Pct": 5.085789347068374}, {"City": "Fresno", "Team": "Fresno State", "Season": 2023, "Year": 2024, "Wins": 9, "Losses": 4, "Games": 13, "Win_Pct": 0.6923076923076923, "Winning_Record": 1, "Previous_Rent": 1707.9081867970083, "Average_Rent": 1763.7828930995854, "Rent_Increase": 55.874706302577124, "Rent_Growth_Pct": 3.2715286883988717}, {"City": "Fresno", "Team": "Fresno State", "Season": 2024, "Year": 2025, "Wins": 6, "Losses": 7, "Games": 13, "Win_Pct": 0.46153846153846156, "Winning_Record": 0, "Previous_Rent": 1763.7828930995854, "Average_Rent": 1813.4734096541843, "Rent_Increase": 49.690516554598844, "Rent_Growth_Pct": 2.817269446767066}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2015, "Year": 2016, "Wins": 8, "Losses": 5, "Games": 13, "Win_Pct": 0.6153846153846154, "Winning_Record": 1, "Previous_Rent": 1813.905577013307, "Average_Rent": 1949.417554846481, "Rent_Increase": 135.5119778331739, "Rent_Growth_Pct": 7.470729433243248}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2016, "Year": 2017, "Wins": 4, "Losses": 8, "Games": 12, "Win_Pct": 0.3333333333333333, "Winning_Record": 0, "Previous_Rent": 1949.417554846481, "Average_Rent": 2070.3498879615704, "Rent_Increase": 120.93233311508948, "Rent_Growth_Pct": 6.20351103407464}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2017, "Year": 2018, "Wins": 6, "Losses": 7, "Games": 13, "Win_Pct": 0.46153846153846156, "Winning_Record": 0, "Previous_Rent": 2070.3498879615704, "Average_Rent": 2178.6771410880497, "Rent_Increase": 108.32725312647926, "Rent_Growth_Pct": 5.232316226178385}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2018, "Year": 2019, "Wins": 3, "Losses": 9, "Games": 12, "Win_Pct": 0.25, "Winning_Record": 0, "Previous_Rent": 2178.6771410880497, "Average_Rent": 2265.000020326954, "Rent_Increase": 86.32287923890453, "Rent_Growth_Pct": 3.9621694105531473}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2019, "Year": 2020, "Wins": 4, "Losses": 8, "Games": 12, "Win_Pct": 0.3333333333333333, "Winning_Record": 0, "Previous_Rent": 2265.000020326954, "Average_Rent": 2263.024946360993, "Rent_Increase": -1.9750739659612009, "Rent_Growth_Pct": -0.08719973281395811}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2020, "Year": 2021, "Wins": 3, "Losses": 4, "Games": 7, "Win_Pct": 0.42857142857142855, "Winning_Record": 0, "Previous_Rent": 2263.024946360993, "Average_Rent": 2329.6598419915013, "Rent_Increase": 66.63489563050825, "Rent_Growth_Pct": 2.9445055715209425}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2021, "Year": 2022, "Wins": 8, "Losses": 4, "Games": 12, "Win_Pct": 0.6666666666666666, "Winning_Record": 1, "Previous_Rent": 2329.6598419915013, "Average_Rent": 2580.1011341270223, "Rent_Increase": 250.44129213552105, "Rent_Growth_Pct": 10.750122726991432}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2022, "Year": 2023, "Wins": 9, "Losses": 4, "Games": 13, "Win_Pct": 0.6923076923076923, "Winning_Record": 1, "Previous_Rent": 2580.1011341270223, "Average_Rent": 2639.881600501222, "Rent_Increase": 59.78046637419948, "Rent_Growth_Pct": 2.316981516091857}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2023, "Year": 2024, "Wins": 8, "Losses": 5, "Games": 13, "Win_Pct": 0.6153846153846154, "Winning_Record": 1, "Previous_Rent": 2639.881600501222, "Average_Rent": 2666.03262597639, "Rent_Increase": 26.151025475168353, "Rent_Growth_Pct": 0.9906135741164749}, {"City": "Los Angeles", "Team": "UCLA", "Season": 2024, "Year": 2025, "Wins": 5, "Losses": 7, "Games": 12, "Win_Pct": 0.4166666666666667, "Winning_Record": 0, "Previous_Rent": 2666.03262597639, "Average_Rent": 2722.6779878433954, "Rent_Increase": 56.64536186700525, "Rent_Growth_Pct": 2.124706251344536}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2015, "Year": 2016, "Wins": 2, "Losses": 9, "Games": 11, "Win_Pct": 0.18181818181818182, "Winning_Record": 0, "Previous_Rent": 1093.598262521321, "Average_Rent": 1191.3636309717838, "Rent_Increase": 97.7653684504628, "Rent_Growth_Pct": 8.939788202027868}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2016, "Year": 2017, "Wins": 2, "Losses": 8, "Games": 10, "Win_Pct": 0.2, "Winning_Record": 0, "Previous_Rent": 1191.3636309717838, "Average_Rent": 1322.763516644501, "Rent_Increase": 131.39988567271712, "Rent_Growth_Pct": 11.029368553540241}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2017, "Year": 2018, "Wins": 7, "Losses": 4, "Games": 11, "Win_Pct": 0.6363636363636364, "Winning_Record": 1, "Previous_Rent": 1322.763516644501, "Average_Rent": 1413.7201339632913, "Rent_Increase": 90.95661731879045, "Rent_Growth_Pct": 6.876256879954113}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2018, "Year": 2019, "Wins": 2, "Losses": 8, "Games": 10, "Win_Pct": 0.2, "Winning_Record": 0, "Previous_Rent": 1413.7201339632913, "Average_Rent": 1493.89872927746, "Rent_Increase": 80.17859531416866, "Rent_Growth_Pct": 5.6714616555252775}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2019, "Year": 2020, "Wins": 9, "Losses": 4, "Games": 13, "Win_Pct": 0.6923076923076923, "Winning_Record": 1, "Previous_Rent": 1493.89872927746, "Average_Rent": 1573.1259178943449, "Rent_Increase": 79.22718861688486, "Rent_Growth_Pct": 5.303384162807604}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2021, "Year": 2022, "Wins": 9, "Losses": 3, "Games": 12, "Win_Pct": 0.75, "Winning_Record": 1, "Previous_Rent": 1726.3340467266596, "Average_Rent": 1869.4384430552338, "Rent_Increase": 143.10439632857424, "Rent_Growth_Pct": 8.289496265216902}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2022, "Year": 2023, "Wins": 12, "Losses": 1, "Games": 13, "Win_Pct": 0.9230769230769231, "Winning_Record": 1, "Previous_Rent": 1869.4384430552338, "Average_Rent": 1908.57901806609, "Rent_Increase": 39.14057501085608, "Rent_Growth_Pct": 2.093707613441843}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2023, "Year": 2024, "Wins": 8, "Losses": 5, "Games": 13, "Win_Pct": 0.6153846153846154, "Winning_Record": 1, "Previous_Rent": 1908.57901806609, "Average_Rent": 1953.4089895988054, "Rent_Increase": 44.82997153271549, "Rent_Growth_Pct": 2.348866413618046}, {"City": "Sacramento", "Team": "Sacramento State", "Season": 2024, "Year": 2025, "Wins": 3, "Losses": 9, "Games": 12, "Win_Pct": 0.25, "Winning_Record": 0, "Previous_Rent": 1953.4089895988054, "Average_Rent": 2003.406776291853, "Rent_Increase": 49.9977866930476, "Rent_Growth_Pct": 2.55951451842741}, {"City": "San Diego", "Team": "San Diego State", "Season": 2015, "Year": 2016, "Wins": 11, "Losses": 3, "Games": 14, "Win_Pct": 0.7857142857142857, "Winning_Record": 1, "Previous_Rent": 1694.8089575451656, "Average_Rent": 1789.3096883616142, "Rent_Increase": 94.5007308164486, "Rent_Growth_Pct": 5.575892810557688}, {"City": "San Diego", "Team": "San Diego State", "Season": 2016, "Year": 2017, "Wins": 11, "Losses": 3, "Games": 14, "Win_Pct": 0.7857142857142857, "Winning_Record": 1, "Previous_Rent": 1789.3096883616142, "Average_Rent": 1898.7155599497794, "Rent_Increase": 109.40587158816516, "Rent_Growth_Pct": 6.114417884158605}, {"City": "San Diego", "Team": "San Diego State", "Season": 2017, "Year": 2018, "Wins": 10, "Losses": 3, "Games": 13, "Win_Pct": 0.7692307692307693, "Winning_Record": 1, "Previous_Rent": 1898.7155599497794, "Average_Rent": 1998.2686018159466, "Rent_Increase": 99.55304186616718, "Rent_Growth_Pct": 5.243178281469413}, {"City": "San Diego", "Team": "San Diego State", "Season": 2018, "Year": 2019, "Wins": 7, "Losses": 6, "Games": 13, "Win_Pct": 0.5384615384615384, "Winning_Record": 1, "Previous_Rent": 1998.2686018159466, "Average_Rent": 2075.506850706835, "Rent_Increase": 77.23824889088837, "Rent_Growth_Pct": 3.8652585954009053}, {"City": "San Diego", "Team": "San Diego State", "Season": 2019, "Year": 2020, "Wins": 10, "Losses": 3, "Games": 13, "Win_Pct": 0.7692307692307693, "Winning_Record": 1, "Previous_Rent": 2075.506850706835, "Average_Rent": 2115.5504580546967, "Rent_Increase": 40.04360734786178, "Rent_Growth_Pct": 1.9293411310217803}, {"City": "San Diego", "Team": "San Diego State", "Season": 2020, "Year": 2021, "Wins": 4, "Losses": 4, "Games": 8, "Win_Pct": 0.5, "Winning_Record": 0, "Previous_Rent": 2115.5504580546967, "Average_Rent": 2333.7921500597517, "Rent_Increase": 218.24169200505503, "Rent_Growth_Pct": 10.316071222698886}, {"City": "San Diego", "Team": "San Diego State", "Season": 2021, "Year": 2022, "Wins": 12, "Losses": 2, "Games": 14, "Win_Pct": 0.8571428571428571, "Winning_Record": 1, "Previous_Rent": 2333.7921500597517, "Average_Rent": 2696.239843479027, "Rent_Increase": 362.4476934192753, "Rent_Growth_Pct": 15.530418739732054}, {"City": "San Diego", "Team": "San Diego State", "Season": 2022, "Year": 2023, "Wins": 7, "Losses": 6, "Games": 13, "Win_Pct": 0.5384615384615384, "Winning_Record": 1, "Previous_Rent": 2696.239843479027, "Average_Rent": 2824.4960618379414, "Rent_Increase": 128.25621835891434, "Rent_Growth_Pct": 4.756854946310046}, {"City": "San Diego", "Team": "San Diego State", "Season": 2023, "Year": 2024, "Wins": 4, "Losses": 8, "Games": 12, "Win_Pct": 0.3333333333333333, "Winning_Record": 0, "Previous_Rent": 2824.4960618379414, "Average_Rent": 2858.0033243783405, "Rent_Increase": 33.5072625403991, "Rent_Growth_Pct": 1.1863094090701414}, {"City": "San Diego", "Team": "San Diego State", "Season": 2024, "Year": 2025, "Wins": 3, "Losses": 9, "Games": 12, "Win_Pct": 0.25, "Winning_Record": 0, "Previous_Rent": 2858.0033243783405, "Average_Rent": 2904.7779707658465, "Rent_Increase": 46.77464638750598, "Rent_Growth_Pct": 1.6366197333825767}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2015, "Year": 2016, "Wins": 6, "Losses": 7, "Games": 13, "Win_Pct": 0.46153846153846156, "Winning_Record": 0, "Previous_Rent": 2493.824914001396, "Average_Rent": 2600.337315772734, "Rent_Increase": 106.51240177133832, "Rent_Growth_Pct": 4.2710457006557405}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2016, "Year": 2017, "Wins": 4, "Losses": 8, "Games": 12, "Win_Pct": 0.3333333333333333, "Winning_Record": 0, "Previous_Rent": 2600.337315772734, "Average_Rent": 2675.8903669629567, "Rent_Increase": 75.5530511902225, "Rent_Growth_Pct": 2.905509632613592}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2017, "Year": 2018, "Wins": 2, "Losses": 11, "Games": 13, "Win_Pct": 0.15384615384615385, "Winning_Record": 0, "Previous_Rent": 2675.8903669629567, "Average_Rent": 2774.32739799091, "Rent_Increase": 98.43703102795325, "Rent_Growth_Pct": 3.678664576220134}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2018, "Year": 2019, "Wins": 1, "Losses": 11, "Games": 12, "Win_Pct": 0.08333333333333333, "Winning_Record": 0, "Previous_Rent": 2774.32739799091, "Average_Rent": 2839.7883916727674, "Rent_Increase": 65.46099368185742, "Rent_Growth_Pct": 2.359526627220076}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2019, "Year": 2020, "Wins": 5, "Losses": 7, "Games": 12, "Win_Pct": 0.4166666666666667, "Winning_Record": 0, "Previous_Rent": 2839.7883916727674, "Average_Rent": 2802.8415721545057, "Rent_Increase": -36.94681951826169, "Rent_Growth_Pct": -1.301041289787733}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2020, "Year": 2021, "Wins": 7, "Losses": 1, "Games": 8, "Win_Pct": 0.875, "Winning_Record": 1, "Previous_Rent": 2802.8415721545057, "Average_Rent": 2778.989219147945, "Rent_Increase": -23.85235300656086, "Rent_Growth_Pct": -0.8510061090690147}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2021, "Year": 2022, "Wins": 5, "Losses": 7, "Games": 12, "Win_Pct": 0.4166666666666667, "Winning_Record": 0, "Previous_Rent": 2778.989219147945, "Average_Rent": 3020.121743060437, "Rent_Increase": 241.13252391249216, "Rent_Growth_Pct": 8.676986663029403}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2022, "Year": 2023, "Wins": 7, "Losses": 5, "Games": 12, "Win_Pct": 0.5833333333333334, "Winning_Record": 1, "Previous_Rent": 3020.121743060437, "Average_Rent": 3076.3026658348595, "Rent_Increase": 56.18092277442247, "Rent_Growth_Pct": 1.8602204663939008}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2023, "Year": 2024, "Wins": 7, "Losses": 6, "Games": 13, "Win_Pct": 0.5384615384615384, "Winning_Record": 1, "Previous_Rent": 3076.3026658348595, "Average_Rent": 3164.677605994037, "Rent_Increase": 88.37494015917764, "Rent_Growth_Pct": 2.872764801092616}, {"City": "San Jose", "Team": "San Jos\u00e9 State", "Season": 2024, "Year": 2025, "Wins": 7, "Losses": 6, "Games": 13, "Win_Pct": 0.5384615384615384, "Winning_Record": 1, "Previous_Rent": 3164.677605994037, "Average_Rent": 3270.332299109421, "Rent_Increase": 105.6546931153839, "Rent_Growth_Pct": 3.3385610248345463}, {"City": "San Luis Obispo", "Team": "Cal Poly", "Season": 2019, "Year": 2020, "Wins": 3, "Losses": 8, "Games": 11, "Win_Pct": 0.2727272727272727, "Winning_Record": 0, "Previous_Rent": 2072.0405588316985, "Average_Rent": 2092.826504163083, "Rent_Increase": 20.785945331384482, "Rent_Growth_Pct": 1.0031630530970133}, {"City": "San Luis Obispo", "Team": "Cal Poly", "Season": 2020, "Year": 2021, "Wins": 0, "Losses": 3, "Games": 3, "Win_Pct": 0.0, "Winning_Record": 0, "Previous_Rent": 2092.826504163083, "Average_Rent": 2273.4617229759233, "Rent_Increase": 180.63521881284032, "Rent_Growth_Pct": 8.631160703169515}, {"City": "San Luis Obispo", "Team": "Cal Poly", "Season": 2021, "Year": 2022, "Wins": 2, "Losses": 9, "Games": 11, "Win_Pct": 0.18181818181818182, "Winning_Record": 0, "Previous_Rent": 2273.4617229759233, "Average_Rent": 2498.267643729942, "Rent_Increase": 224.80592075401864, "Rent_Growth_Pct": 9.88826504014114}, {"City": "San Luis Obispo", "Team": "Cal Poly", "Season": 2022, "Year": 2023, "Wins": 2, "Losses": 9, "Games": 11, "Win_Pct": 0.18181818181818182, "Winning_Record": 0, "Previous_Rent": 2498.267643729942, "Average_Rent": 2711.541083433192, "Rent_Increase": 213.27343970325, "Rent_Growth_Pct": 8.536853136553068}, {"City": "San Luis Obispo", "Team": "Cal Poly", "Season": 2023, "Year": 2024, "Wins": 3, "Losses": 8, "Games": 11, "Win_Pct": 0.2727272727272727, "Winning_Record": 0, "Previous_Rent": 2711.541083433192, "Average_Rent": 2865.6282665382787, "Rent_Increase": 154.08718310508675, "Rent_Growth_Pct": 5.682642392789813}, {"City": "San Luis Obispo", "Team": "Cal Poly", "Season": 2024, "Year": 2025, "Wins": 3, "Losses": 8, "Games": 11, "Win_Pct": 0.2727272727272727, "Winning_Record": 0, "Previous_Rent": 2865.6282665382787, "Average_Rent": 3000.584274174517, "Rent_Increase": 134.95600763623816, "Rent_Growth_Pct": 4.709473633133408}]}}, {"mode": "vega-lite"});
+</script>
+```
+
+*Figure 1. Football win percentage and following-year rent growth. The points do not show a clear linear pattern; hover over a point to see its team and season.*
+
+I also looked at winning records. There were 33 winning seasons and 37 at .500 or below. The winning seasons had average following-year growth of 4.80%, compared with 4.55% for the others, a small unadjusted difference. When I grouped the data by team, there didn't seem to be a consistent pattern between a successful football team and higher rent growth. For example, Cal Poly had a lower average win percentage than UC Davis but higher average rent growth. Their available seasons differ, so this comparison alone cannot explain why rents changed.
+
+## Building and comparing models
+
+I separated my data into training and testing sets. I used football seasons through 2022 for training and saved the 2023 and 2024 seasons for testing later. That gave me 54 training observations and 16 test observations. My predictor was win percentage, and my target was rental growth the following year.
+
+I set up random five-fold cross-validation. This splits the training data into five groups so I can train and evaluate the models multiple times instead of relying on one split. I compared them using root mean squared error (RMSE), which measures prediction errors and gives larger errors more weight. The units here are percentage points of rent growth; lower is better. The cross-validation number is the average of the five fold RMSEs.
+
+I started with a mean baseline that predicts average rental growth from the training data. I wanted something simple to compare my other models against to see if football performance improves predictions. I then used linear regression, which fits a straight-line relationship. I also tried KNN: instead of fitting a line, it finds observations with similar win percentages and averages their rent growth. I started with five neighbors.
+
+I wanted to see if changing the number of neighbors could improve KNN, so I tested 3, 5, 7, and 9 using GridSearchCV on the same random folds. Three neighbors had the lowest average KNN error. I selected it using the training data; the same folds used to tune it are also used to report its cross-validation error.
+
+**Table 1.** Random five-fold cross-validation on the training data and the later held-out test. RMSE is in percentage points; lower is better.
+
+| Model | Random CV RMSE | Test RMSE |
+|---|---:|---:|
+| Mean baseline | 3.702 | 3.065 |
+| Linear regression | 3.813 | 3.065 |
+| KNN, 5 neighbors | 3.771 | 3.731 |
+| Tuned KNN, 3 neighbors | 3.765 | 2.344 |
+
+As Table 1 shows, the baseline performed best in random cross-validation. The models using win percentage did not improve on predicting the training average in that comparison.
+
+## Testing on held-out seasons
+
+After comparing my models using cross-validation, I tested them on the 2023 and 2024 football seasons I had set aside earlier. The tuned KNN model performed best with a test RMSE of 2.344, better than the baseline's 3.065. Linear regression performed about the same as the baseline, while KNN with five neighbors performed worst. These test results are also in Table 1.
+
+I noticed that most models had lower errors on the test data than during cross-validation. This was interesting because the baseline performed best during cross-validation, but tuned KNN did better on the held-out data. Model performance can change depending on which data is being predicted. Because the test has only 16 observations and covers two seasons, the result does not guarantee KNN will be better on future seasons. I did not use the test results to tune the number of neighbors.
+
+## Individual focus area: Model evaluation
+
+### Random versus chronological cross-validation
+
+I compared random and chronological five-fold cross-validation to see how the evaluation method affects model performance. For chronological validation, I trained on earlier football seasons and validated on the next season, repeating this for 2018 through 2022. The validation folds had 7, 8, 7, 8, and 8 observations; their training sets grew from 16 to 46 observations.
+
+Random cross-validation shuffles the training observations, so it can use later seasons to predict earlier ones. I think chronological cross-validation makes more sense for my project because I am trying to predict future rental growth using historical football records. Table 2 compares the same four models under both methods. The nine-neighbor KNN here is a separate fixed model; it is not the three-neighbor KNN selected in my earlier random-fold tuning.
+
+**Table 2.** Average RMSE for random and chronological cross-validation, in percentage points.
+
+| Model | Random CV | Chronological CV |
+|---|---:|---:|
+| Mean baseline | 3.702 | 4.206 |
+| Linear regression | 3.813 | 4.300 |
+| KNN, 5 neighbors | 3.771 | 4.333 |
+| KNN, 9 neighbors | 3.835 | 4.276 |
+
+Random cross-validation produced lower RMSE values for every model. However, the mean baseline still performed best under both methods. The difference could also be partly due to chronological folds having fewer training observations, so I cannot attribute it only to the way the years were ordered.
+
+### Prediction errors by year
+
+I looked at the RMSE for each chronological validation year to see if certain years were harder to predict than others. Figure 2 shows that all four models had their highest errors during the 2020 and 2021 football seasons, corresponding to rental growth in 2021 and 2022. This could be related to changes in the rental market during and after COVID, but my analysis cannot establish the cause.
+
+```{=html}
+
+<style>
+  #altair-viz-eff1146f583f474784325d9bc2e9f015.vega-embed {
+    width: 100%;
+    display: flex;
+  }
+
+  #altair-viz-eff1146f583f474784325d9bc2e9f015.vega-embed details,
+  #altair-viz-eff1146f583f474784325d9bc2e9f015.vega-embed details summary {
+    position: relative;
+  }
+</style>
+<div id="altair-viz-eff1146f583f474784325d9bc2e9f015"></div>
+<script type="text/javascript">
+  var VEGA_DEBUG = (typeof VEGA_DEBUG == "undefined") ? {} : VEGA_DEBUG;
+  (function(spec, embedOpt){
+    let outputDiv = document.currentScript.previousElementSibling;
+    if (outputDiv.id !== "altair-viz-eff1146f583f474784325d9bc2e9f015") {
+      outputDiv = document.getElementById("altair-viz-eff1146f583f474784325d9bc2e9f015");
+    }
+
+    const paths = {
+      "vega": "https://cdn.jsdelivr.net/npm/vega@6?noext",
+      "vega-lib": "https://cdn.jsdelivr.net/npm/vega-lib?noext",
+      "vega-lite": "https://cdn.jsdelivr.net/npm/vega-lite@6.4.1?noext",
+      "vega-embed": "https://cdn.jsdelivr.net/npm/vega-embed@7?noext",
+    };
+
+    function maybeLoadScript(lib, version) {
+      var key = `${lib.replace("-", "")}_version`;
+      return (VEGA_DEBUG[key] == version) ?
+        Promise.resolve(paths[lib]) :
+        new Promise(function(resolve, reject) {
+          var s = document.createElement('script');
+          document.getElementsByTagName("head")[0].appendChild(s);
+          s.async = true;
+          s.onload = () => {
+            VEGA_DEBUG[key] = version;
+            return resolve(paths[lib]);
+          };
+          s.onerror = () => reject(`Error loading script: ${paths[lib]}`);
+          s.src = paths[lib];
+        });
+    }
+
+    function showError(err) {
+      outputDiv.innerHTML = `<div class="error" style="color:red;">${err}</div>`;
+      throw err;
+    }
+
+    function displayChart(vegaEmbed) {
+      vegaEmbed(outputDiv, spec, embedOpt)
+        .catch(err => showError(`Javascript Error: ${err.message}<br>This usually means there's a typo in your chart specification. See the javascript console for the full traceback.`));
+    }
+
+    if(typeof define === "function" && define.amd) {
+      requirejs.config({paths});
+      let deps = ["vega-embed"];
+      require(deps, displayChart, err => showError(`Error loading script: ${err.message}`));
+    } else {
+      maybeLoadScript("vega", "6")
+        .then(() => maybeLoadScript("vega-lite", "6.4.1"))
+        .then(() => maybeLoadScript("vega-embed", "7"))
+        .catch(showError)
+        .then(() => displayChart(vegaEmbed));
+    }
+  })({"config": {"view": {"continuousWidth": 300, "continuousHeight": 300}}, "data": {"name": "data-8aacac8a3604007b06a46ac29408b670"}, "mark": {"type": "line", "point": true}, "encoding": {"color": {"field": "Model", "type": "nominal"}, "tooltip": [{"field": "Model", "type": "nominal"}, {"field": "Validation_Season", "type": "quantitative"}, {"field": "RMSE", "type": "quantitative"}], "x": {"field": "Validation_Season", "title": "Football Season", "type": "ordinal"}, "y": {"field": "RMSE", "title": "RMSE (Percentage Points)", "type": "quantitative"}}, "title": "Chronological Cross-Validation Error by Season", "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json", "datasets": {"data-8aacac8a3604007b06a46ac29408b670": [{"Model": "Baseline", "Validation_Season": 2018, "RMSE": 2.3534836078824686}, {"Model": "Baseline", "Validation_Season": 2019, "RMSE": 4.277240121674139}, {"Model": "Baseline", "Validation_Season": 2020, "RMSE": 5.830487483144084}, {"Model": "Baseline", "Validation_Season": 2021, "RMSE": 5.627053278109898}, {"Model": "Baseline", "Validation_Season": 2022, "RMSE": 2.94028512141993}, {"Model": "Linear Regression", "Validation_Season": 2018, "RMSE": 2.3957686243374217}, {"Model": "Linear Regression", "Validation_Season": 2019, "RMSE": 4.290346828230113}, {"Model": "Linear Regression", "Validation_Season": 2020, "RMSE": 5.872995316374174}, {"Model": "Linear Regression", "Validation_Season": 2021, "RMSE": 5.723298645165433}, {"Model": "Linear Regression", "Validation_Season": 2022, "RMSE": 3.218795375384604}, {"Model": "KNN (k=5)", "Validation_Season": 2018, "RMSE": 2.536088014239867}, {"Model": "KNN (k=5)", "Validation_Season": 2019, "RMSE": 3.927383626645188}, {"Model": "KNN (k=5)", "Validation_Season": 2020, "RMSE": 6.382992307983479}, {"Model": "KNN (k=5)", "Validation_Season": 2021, "RMSE": 5.8085784416873}, {"Model": "KNN (k=5)", "Validation_Season": 2022, "RMSE": 3.0114109007269705}, {"Model": "KNN (k=9)", "Validation_Season": 2018, "RMSE": 2.128221588763491}, {"Model": "KNN (k=9)", "Validation_Season": 2019, "RMSE": 3.9129373908360265}, {"Model": "KNN (k=9)", "Validation_Season": 2020, "RMSE": 6.698092806130173}, {"Model": "KNN (k=9)", "Validation_Season": 2021, "RMSE": 5.482348661451036}, {"Model": "KNN (k=9)", "Validation_Season": 2022, "RMSE": 3.1572054995412717}]}}, {"mode": "vega-lite"});
+</script>
+```
+
+*Figure 2. Chronological validation error by football season. Errors were highest around the 2020 and 2021 seasons.*
+
+### Rental growth during those years
+
+I looked at average rental growth and its variation across the validation years to better understand why some years had higher prediction errors. Table 3 shows the results. The 2020 football season had the highest standard deviation, 6.05 percentage points, showing that following-year rental growth varied a lot across cities. The 2021 season had the highest average following-year growth at 9.60%. These were also the two seasons where the models had their highest errors, suggesting that changes in the rental market could make predictions harder.
+
+**Table 3.** Following-year rental growth by football season during chronological validation.
+
+| Football season | Mean growth (%) | Standard deviation (percentage points) | Observations |
+|---|---:|---:|---:|
+| 2018 | 4.30 | 2.03 | 7 |
+| 2019 | 1.84 | 2.71 | 8 |
+| 2020 | 6.02 | 6.05 | 7 |
+| 2021 | 9.60 | 2.94 | 8 |
+| 2022 | 3.85 | 2.56 | 8 |
+
+## What I learned and limitations
+
+My individual focus area showed me that how I evaluate a model can have a big impact on the results. Random cross-validation gave lower RMSE values for all of my models, but chronological cross-validation makes more sense for my question because I'm trying to predict future rent growth using past information. Prediction errors also varied by year. This helped me understand why the evaluation method should match what I'm trying to predict, rather than just giving the lowest error.
+
+My dataset is small, and observations from the same city and year are related. Cities also have different housing markets, and many factors besides football may affect rent. Zillow's city-level rent index is an estimate of typical asking rent, not the rent paid by every household or a direct measure of campus-area housing. These results show prediction and association, not whether football causes rents to change.
+
+The notebook pairs a season with the next calendar year's rent growth. I have not checked the release dates of the football records and annual Zillow estimates or whether every training target would be available at the point a forecast is made. That timing needs review before treating this as a real-time forecast.
+
+To make the analysis reproducible, the notebook needs the cached `records_2015.json` through `records_2025.json` files from my Google Drive. They are not in this repository. The notebook also downloads Zillow's current CSV, which can change, and uses Google Colab-specific Drive and export steps. The results above come from the saved notebook outputs. In the future, I could preserve the source inputs and try other predictors, then evaluate them without using the existing test set for tuning.
 
 ## References and tools
+
+- [Zillow Research data](https://www.zillow.com/research/data/) and the [city ZORI CSV](https://files.zillowstatic.com/research/public_csvs/zori/City_zori_uc_sfrcondomfr_sm_month.csv).
+- [CollegeFootballData](https://collegefootballdata.com/) and its [season records endpoint](https://api.collegefootballdata.com/records).
+- Python, pandas, NumPy, Altair, scikit-learn, Google Colab, and Quarto. ChatGPT assisted with drafting and updating this report from my notebook. I will review its wording and make sure I understand the analysis and decisions.
+
+My working notebook is stored in the repository at `Braden/code/football-rent-notebook.ipynb`. The interactive figures need an internet connection.
