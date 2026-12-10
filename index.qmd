@@ -100,7 +100,7 @@ We had one observation in our table per town per year. This row would represent 
 
 Our table contains 121 town-years from 15 California college towns: Berkeley, Chico, Davis, Fresno, Fullerton, Irvine, Long Beach, Los Angeles, Merced, Riverside, Sacramento, San Diego, San Jose, San Luis Obispo and Santa Cruz. Each town is represented by 5 to 9 years, since years without complete rent data for both the target year and the year prior were omitted. Isla Vista was excluded once the data was joined.
 
-Two features required special processing. The USDA recorded the number of restaurants in each town in 2016 and 2020. The restaurant ratio for each town changes just once; the ratio in 2016 applies to the rows 2016-2019 and the 2020 ratio applies to rows 2020 and later. Restaurant count was measured at the county level; therefore, Fullerton and Irvine, both in Orange County, share the same value as do Long Beach and Los Angeles. Additional definitions, units, and file source are provided in the [data notes](Combined/data/README.md).
+Two features required special processing. The USDA recorded the number of restaurants in each town in 2016 and 2020. The restaurant ratio for each town changes just once; the ratio in 2016 applies to the rows 2016-2019 and the 2020 ratio applies to rows 2020 and later. Restaurant count was measured at the county level; therefore, Fullerton and Irvine, both in Orange County, share the same value as do Long Beach and Los Angeles.
 
 {{< include Combined/figures/_rent-growth-by-year.qmd >}}
 
