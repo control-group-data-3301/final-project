@@ -1,0 +1,15 @@
+model,method,cv_rmse
+Baseline (training average),Random,4.041568978267475
+Baseline (training average),Chronological,4.483973546172624
+Rent history only,Random,3.926811993212798
+Rent history only,Chronological,4.883605579367985
+College cost + housing only,Random,3.928518136209207
+College cost + housing only,Chronological,4.539394949476249
+Restaurant ratio only,Random,3.9937734050798417
+Restaurant ratio only,Chronological,4.280247177450309
+Linear regression (all features),Random,3.928912059931443
+Linear regression (all features),Chronological,4.892095823281501
+"kNN, k = 5 (all features)",Random,4.404273371118106
+"kNN, k = 5 (all features)",Chronological,4.801471367933769
+"kNN, k = 9 (all features)",Random,4.098537611759166
+"kNN, k = 9 (all features)",Chronological,4.5245355459052465
