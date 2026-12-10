@@ -17,25 +17,21 @@ include-in-header:
 ---
 
 ::: {.project-intro}
-## What shapes the future of a college town?
+## What shapes the future economic environment of a college town?
 
 How is each California college town’s economic stability expected to change over time?
-
-We investigated four possible predictors of housing and university affordability. Then we combined the data that covers every town into one model, to test whether it predicts next year's rent growth better than simple benchmarks. We do not assume that any of these factors *cause* economic changes.
+Our group wanted to better understand affordability in California college towns. We each started by looking at a different factor that might be related to rent or college costs. After completing our individual analyses, we wanted to see if combining some of our data could help us predict how much rent would grow the following year.
 :::
 
 ::: {.home-report}
-## Can our combined data predict next year's rent growth?
+## Does our combined data predict next year's rent growth?
 
 ::: {.finding-panel}
-**Short answer: not reliably.** We combined rent history, college costs and campus housing, and the restaurant mix for 15 California college towns from 2016 to 2024. The best combined model predicted 2024–2025 rent growth with a typical error of **3.0 percentage points**. That beat our original benchmark, the average growth of the training years (3.5 points). But a simpler rule we added as a check, "next year's growth will match this year's", missed by only **1.3 points**, and no model beat it.
-
-The models didn't fail because the features are useless. They learned from years that included the 2021–2022 rent boom, then were tested on two calm years. **How confident are we?** Moderately confident that the combined model is not a reliable forecaster. The test covers only 30 town-years in two similar years, so we can't say how any method would do in the next boom.
-:::
+No, Not reliably. We combined rent history, college cost burden, off-campus housing demand, the mix of fast-food to full-service restaurants for 15 California college towns for years ranging from 2016 to 2024. The best combined model predicted 2024-2025 rent growth with a typical error of 3.0 percentage points. That beat our baseline which is the average rent growth of all years used during training (3.5 points).:::
 
 ## Four investigations behind the model
 
-Each team member studied one possible predictor. The combined model uses the data that covers all of the towns: Zillow rent history, which several of the investigations use, plus college cost and campus housing (Rayan) and restaurant mix (Jaxon). Student demand and football records exist for only some towns, so we left them out of the combined model.
+Each team member studied one possible predictor. The combined model uses the data that covers all of the towns: Zillow rent history, college cost, campus housing and mix of fast food to full service restaurants. Student demand and football records exist for only some towns, so we left them out of the combined model.
 :::
 
 ::: {.research-grid}
@@ -83,7 +79,7 @@ Does a college football team’s win percentage predict next year’s rent growt
 ::: {.home-report}
 ## Research question
 
-**Can we predict how much a California college town's rent will grow next year, using what we know about the town this year?**
+Can we predict how much a California college town's rent will grow next year, using what we know about the town this year?
 
 Rent is the largest cost for most students and many residents of a college town. A town council, a university housing office or a student choosing where to live would all benefit from knowing whether rents are about to climb.
 
@@ -91,18 +87,18 @@ Each of our individual investigations tested one predictor on its own. This mode
 
 ## Data
 
-One row in our table is **one college town in one year**. For each row we know the town's situation in that year (the *features*) and how much its rent grew the following year (the *target*).
+One row in our table is one college town in one year. For each row we know the town's situation in that year (the features) and how much its rent grew the following year (the target).
 
 | What we measured | In plain words | Source |
 |---|---|---|
-| **Rent** and **rent growth this year** | Typical asking rent in dollars per month, averaged over the year, and how much it rose since last year | [Zillow Observed Rent Index](https://www.zillow.com/research/data/), city level |
-| **Cost burden** | The published yearly cost of attending the town's university, as a share of California's median family income | IPEDS (U.S. Dept. of Education) and Census income data, from [Rayan's analysis](Rayan/index.qmd) |
-| **Campus beds per 100 students** | How much student housing the university itself provides | IPEDS |
-| **Enrollment growth** | How fast the university's student body grew since last year | IPEDS |
-| **Restaurant ratio** | Fast-food restaurants per sit-down restaurant in the town's county | [USDA Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/), from [Jaxon's analysis](Jaxon/index.qmd) |
-| **Next year's rent growth** (target) | The percentage increase in rent from this year to next year | Zillow |
+| Rent and rent growth this year | Typical asking rent in dollars per month, averaged over the year, and how much it rose since last year | [Zillow Observed Rent Index](https://www.zillow.com/research/data/), city level |
+| Cost burden | The published yearly cost of attending the town's university, as a share of California's median family income | IPEDS (U.S. Dept. of Education) and Census income data, from [Rayan's analysis](Rayan/index.qmd) |
+| Campus beds per 100 students | How much student housing the university itself provides | IPEDS |
+| Enrollment growth | How fast the university's student body grew since last year | IPEDS |
+| Restaurant ratio | Fast-food restaurants per sit-down restaurant in the town's county | [USDA Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/), from [Jaxon's analysis](Jaxon/index.qmd) |
+| Next year's rent growth (target) | The percentage increase in rent from this year to next year | Zillow |
 
-The table has **121 town-years** from **15 towns**: Berkeley, Chico, Davis, Fresno, Fullerton, Irvine, Long Beach, Los Angeles, Merced, Riverside, Sacramento, San Diego, San Jose, San Luis Obispo and Santa Cruz. Each town has 5 to 9 years, because we kept only years with a full 12 months of rent data and a full following year. A sixteenth town, Isla Vista, dropped out when the data were joined.
+The table has 121 town-years from 15 towns: Berkeley, Chico, Davis, Fresno, Fullerton, Irvine, Long Beach, Los Angeles, Merced, Riverside, Sacramento, San Diego, San Jose, San Luis Obispo and Santa Cruz. Each town has 5 to 9 years, because we kept only years with a full 12 months of rent data and a full following year. A sixteenth town, Isla Vista, dropped out when the data were joined.
 
 Two features need care. The USDA only counts restaurants in 2016 and 2020, so each town's restaurant ratio changes just once: rows from 2016–2019 use the 2016 count and rows from 2020 onward use the 2020 count. The ratio is also measured per county, so Fullerton and Irvine (both in Orange County) share a value, as do Long Beach and Los Angeles. Full definitions, units and file provenance are in the [data notes](Combined/data/README.md).
 
@@ -112,42 +108,42 @@ Two features need care. The USDA only counts restaurants in 2016 and 2020, so ea
 Rent growth in each town (blue) and on average (amber). Growth was moderate before 2020, surged in 2021–2022, then settled near 2.6% in the test years (shaded). Hover over a point to see the town and its growth.
 :::
 
-This chart matters for everything that follows. The years we train on include a boom, when the average town's rent grew 8–10% a year, but the two years we test on were calm. The training rows average **5.9%** next-year growth; the test rows average **2.6%**.
+This chart matters for everything that follows. The years we train on include a boom, when the average town's rent grew 8–10% a year, but the two years we test on were calm. The training rows average 5.9% next-year growth; the test rows average 2.6%.
 
 ## Methods
 
-**1. Split by time.** We trained models on rows from 2016–2022 (**91 town-years**) and held out 2023–2024 (**30 town-years**) as a final test. A forecast is only useful if it works on the future, so the test years come after every training year and were never used to choose a model.
+Split by time. We trained models on rows from 2016–2022 (91 town-years) and held out 2023–2024 (30 town-years) as a final test. A forecast is only useful if it works on the future, so the test years come after every training year and were never used to choose a model.
 
-**2. Set a benchmark.** The baseline predicts that every town's rent will grow by the average of the training rows (5.9%). A model is only useful if it beats this. We later added a second benchmark, explained under Evaluation.
+2. Set a benchmark. The baseline predicts that every town's rent will grow by the average of the training rows (5.9%). A model is only useful if it beats this. We later added a second benchmark, explained under Evaluation.
 
-**3. Fit models.** We compared:
+3. Fit models. We compared:
 
-- **Linear regression:** fits a straight-line relationship between the features and next year's growth.
-- **k-nearest neighbors (kNN):** predicts a town-year's growth from the most similar town-years in the training data. The number of neighbors (*k*) was tuned between 3 and 9 using cross-validation on the training years, and *k* = 9 worked best.
-- **One group of features at a time:** rent history only, college cost and housing only, or restaurant ratio only. This shows which group of features carries the signal.
+- Linear regression: fits a straight-line relationship between the features and next year's growth.
+- k-nearest neighbors (kNN): predicts a town-year's growth from the most similar town-years in the training data. The number of neighbors (k) was tuned between 3 and 9 using cross-validation on the training years, and k = 9 worked best.
+- One group of features at a time: rent history only, college cost and housing only, or restaurant ratio only. This shows which group of features carries the signal.
 
 Before fitting, every feature was rescaled to a common scale so that features measured in thousands of dollars don't drown out percentages. The scaling was learned from the training data only.
 
-**4. Check with cross-validation.** Before the final test, we estimated each model's accuracy within the training years in two ways. *Random* cross-validation repeatedly hides a random fifth of the rows and predicts them. *Chronological* cross-validation predicts each year from 2019 to 2023 using only earlier years. This is closer to real forecasting, because random folds let a model learn from the future.
+4. Check with cross-validation. Before the final test, we estimated each model's accuracy within the training years in two ways. Random cross-validation repeatedly hides a random fifth of the rows and predicts them. Chronological cross-validation predicts each year from 2019 to 2023 using only earlier years. This is closer to real forecasting, because random folds let a model learn from the future.
 
 ## Evaluation
 
-We measure accuracy with **RMSE (root mean squared error)**, roughly the size of a typical miss, in **percentage points of rent growth**. An RMSE of 3 points means that if a town's rent actually grew 4%, the prediction was typically somewhere around 1% or 7%. Lower is better. For the test, we also convert errors to **dollars per month** of predicted rent.
+We measure accuracy with RMSE (root mean squared error), roughly the size of a typical miss, in percentage points of rent growth. An RMSE of 3 points means that if a town's rent actually grew 4%, the prediction was typically somewhere around 1% or 7%. Lower is better. For the test, we also convert errors to dollars per month of predicted rent.
 
-**Within the training years, nothing clearly beat the baseline.**
+Within the training years, nothing clearly beat the baseline.
 
 | Model | Random CV | Chronological CV |
 |---|---:|---:|
 | Baseline (training average) | 4.04 | 4.48 |
 | Rent history only | 3.93 | 4.88 |
 | College cost + housing only | 3.93 | 4.54 |
-| Restaurant ratio only | 3.99 | **4.28** |
+| Restaurant ratio only | 3.99 | 4.28 |
 | Linear regression (all features) | 3.93 | 4.89 |
-| kNN, *k* = 9 (all features) | 4.10 | 4.53 |
+| kNN, k = 9 (all features) | 4.10 | 4.53 |
 
-*Average RMSE across cross-validation folds, in percentage points, for 91 training town-years (2016–2022).*
+Average RMSE across cross-validation folds, in percentage points, for 91 training town-years (2016–2022).
 
-With random folds, the linear models improved on the baseline by only about 0.1 points. With chronological folds, which is the more realistic check, every model with rent or college features did *worse* than the baseline. Only the restaurant ratio did slightly better (4.28 vs. 4.48). Because the ratio barely changes over time and is shared by towns in the same county, it mostly works as a label for *which town* a row belongs to. So we read this as a hint that towns differ, not as evidence that restaurants drive rent.
+With random folds, the linear models improved on the baseline by only about 0.1 points. With chronological folds, which is the more realistic check, every model with rent or college features did worse than the baseline. Only the restaurant ratio did slightly better (4.28 vs. 4.48). Because the ratio barely changes over time and is shared by towns in the same county, it mostly works as a label for which town a row belongs to. So we read this as a hint that towns differ, not as evidence that restaurants drive rent.
 
 {{< include Combined/figures/_chronological-cv-by-year.qmd >}}
 
@@ -157,7 +153,7 @@ Error for each year predicted from earlier years only. Errors are 2–4 points f
 
 The year-by-year view shows why. When rent growth suddenly jumped in 2021, no method saw it coming, because nothing in the earlier years looked like a boom.
 
-**An added benchmark: persistence.** The notebook's baseline averages the boom years into every prediction. A natural question is whether a simpler rule does better: *predict that next year's growth will equal this year's.* This is called a **persistence** forecast. It needs no model, only the latest year of rent data, which the models already have. We added it as a check after reviewing the notebook; it was not part of the original analysis.
+An added benchmark: persistence. The notebook's baseline averages the boom years into every prediction. A natural question is whether a simpler rule does better: predict that next year's growth will equal this year's. This is called a persistence forecast. It needs no model, only the latest year of rent data, which the models already have. We added it as a check after reviewing the notebook; it was not part of the original analysis.
 
 ## Findings
 
@@ -167,42 +163,43 @@ The year-by-year view shows why. When rent growth suddenly jumped in 2021, no me
 Error on the 30 test town-years (2023 and 2024 rows, predicting growth into 2024 and 2025). Blue bars are models trained on 2016–2022; the teal bar is the persistence rule. Hover over a bar for the error in dollars per month.
 :::
 
-**1. The combined model beat the original benchmark, but only because that benchmark was out of date.** The tuned kNN missed by **2.96 points** (about **$67 per month** of rent), compared with **3.48 points** ($90) for the training average. That baseline predicts 5.9% growth every year, while the test years actually grew about 2.6%, so almost any model that leans toward recent conditions looks better.
+1. The combined model beat the original benchmark, but only because that benchmark was out of date. The tuned kNN missed by 2.96 points (about 67permonthofrent),comparedwith3.48points(90) for the training average. That baseline predicts 5.9% growth every year, while the test years actually grew about 2.6%, so almost any model that leans toward recent conditions looks better.
 
-**2. Last year's growth was the best guide, and no model beat it.** Persistence missed by just **1.29 points** (about **$33 per month**), less than half the best model's error. Among the models, the one using only rent history came closest (2.04 points), while the college cost and housing model did worst (4.71 points). In calm years, recent rent trends say more about next year than college or restaurant data does.
+2. Last year's growth was the best guide, and no model beat it. Persistence missed by just 1.29 points (about $33 per month), less than half the best model's error. Among the models, the one using only rent history came closest (2.04 points), while the college cost and housing model did worst (4.71 points). In calm years, recent rent trends say more about next year than college or restaurant data does.
 
-**3. Persistence is not a forecasting solution either.** In the chronological checks across the boom, persistence did *worse* than the training average (4.81 vs. 4.48 points), because it can't anticipate turning points. It predicted no boom in 2021, then kept predicting one after growth had cooled in 2023. Each simple rule works in some conditions and fails in others.
+3. Persistence is not a forecasting solution either. In the chronological checks across the boom, persistence did worse than the training average (4.81 vs. 4.48 points), because it can't anticipate turning points. It predicted no boom in 2021, then kept predicting one after growth had cooled in 2023. Each simple rule works in some conditions and fails in others.
 
-**4. One reporting correction.** In the notebook's summary comparison, the "Linear Regression" score (4.59) came from the restaurant-ratio-only model under chronological folds. It was compared with baseline and kNN scores from random folds. Measured the same way as the others, linear regression with all features scores 3.93 with random folds and 4.89 with chronological folds. The corrected numbers are in the tables above.
+4. One reporting correction. In the notebook's summary comparison, the "Linear Regression" score (4.59) came from the restaurant-ratio-only model under chronological folds. It was compared with baseline and kNN scores from random folds. Measured the same way as the others, linear regression with all features scores 3.93 with random folds and 4.89 with chronological folds. The corrected numbers are in the tables above.
 
 ## Limitations
 
-- **The test covers one kind of year.** Both test years were calm, so the results say little about how any method would do in a boom or a downturn. With only 30 test town-years, small differences between models (a few tenths of a point) could be chance.
-- **Few towns, short history.** Fifteen towns and at most nine years each give the models little to learn from, especially about rare events like the 2021 boom.
-- **The restaurant ratio barely varies.** It changes once, in 2020, and is shared by towns in the same county, so it can't capture year-to-year change. The 2020 counts were also published years later, so a real forecaster in 2020 or 2021 wouldn't have had them.
-- **College features are campus-wide.** Cost of attendance is divided by a single statewide income figure, so cost burden mostly reflects price differences between campuses, not local incomes.
-- **Rent is asking rent.** Zillow measures listed rents in city boundaries, not what current tenants pay.
-- **Missing predictors.** Student demand and football data cover only some towns, so they weren't tested in the combined model. Regional and national factors such as interest rates, migration and the pandemic aren't included at all.
-- **Prediction is not causation.** Even where a feature helps predict rent, that doesn't mean it changes rent.
+- The test covers one kind of year. Both test years were calm, so the results say little about how any method would do in a boom or a downturn. With only 30 test town-years, small differences between models (a few tenths of a point) could be chance.
+- Few towns, short history. Fifteen towns and at most nine years each give the models little to learn from, especially about rare events like the 2021 boom.
+- The restaurant ratio barely varies. It changes once, in 2020, and is shared by towns in the same county, so it can't capture year-to-year change. The 2020 counts were also published years later, so a real forecaster in 2020 or 2021 wouldn't have had them.
+- College features are campus-wide. Cost of attendance is divided by a single statewide income figure, so cost burden mostly reflects price differences between campuses, not local incomes.
+- Rent is asking rent. Zillow measures listed rents in city boundaries, not what current tenants pay.
+- Missing predictors. Student demand and football data cover only some towns, so they weren't tested in the combined model. Regional and national factors such as interest rates, migration and the pandemic aren't included at all.
+- Prediction is not causation. Even where a feature helps predict rent, that doesn't mean it changes rent.
 
 ## Discussion and next steps
 
-For someone trying to anticipate next year's rent in a California college town, our results suggest a modest conclusion. In normal years, this year's rent growth is a better guide than a model built from college and restaurant data. In unusual years, none of our methods would have given warning.
+In anticipation of somebody using this model to predict future rent in a California college town, our results do not show much promise. Ultimately, our data was based on a short range of years which included those affected by the COVID-19 pandemic; thus our dataset is small and volatile, leading to predictions that are less than satisfactory. Presumably, in more stable years our model would have performed better. 
 
-That doesn't make the work wasted. The model tested a plausible idea against honest benchmarks and showed where the evidence falls short. Knowing that college and restaurant data don't improve on recent rent trends is a useful result in itself.
+We believe our model tested a plausible idea against honest benchmarks and showed where the evidence falls short. Knowing that college and restaurant data don't improve on recent rent trends is a useful result in itself.
 
 Possible next steps (proposed, not done):
 
-- **Make persistence and a recent-years average standard baselines** in every investigation, so models are always compared with the simplest sensible forecasts.
-- **Predict the change from last year's growth** instead of the growth itself, so models only have to explain departures from the recent trend.
-- **Add statewide or regional conditions** (for example, statewide rent trends or interest rates) that could help anticipate booms affecting every town at once.
-- **Re-test as new years arrive**, so the evaluation includes more than one kind of year.
+- Make persistence and a recent-years average standard baselines in every investigation, so models are always compared with the simplest sensible forecasts.
+- Predict the change from last year's growth instead of the growth itself, so models only have to explain departures from the recent trend.
+- Add statewide or regional conditions (for example, statewide rent trends or interest rates) that could help anticipate booms affecting every town at once.
+- Re-test as new years arrive, so the evaluation includes more than one kind of year.
 
 ## References and tools
 
-- **Data:** Zillow Research, [Zillow Observed Rent Index](https://www.zillow.com/research/data/) (city level); U.S. Department of Education, IPEDS; U.S. Census Bureau income data; USDA Economic Research Service, [Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/).
-- **Files:** [combined notebook](Combined/code/Combined_College_Town_Rent_Model.ipynb), [report script](Combined/scripts/analyze.py), [data notes](Combined/data/README.md), [cross-validation scores](Combined/data/model_scores_cv.csv) and [test scores](Combined/data/model_scores_test.csv).
-- **Reporting approach:** DATA 3301 Lab 8, Part B.
-- **Tools:** Python, pandas, NumPy, scikit-learn, Altair, Google Colab and Quarto.
-- **AI disclosure:** Claude (Anthropic) helped write this page and the report script from the team's combined notebook. It reproduced the notebook's results, added the persistence check and the corrected model comparison, and drafted the text. The team should review all results and wording and adapt this disclosure to course requirements.
+- Data: Zillow Research, [Zillow Observed Rent Index](https://www.zillow.com/research/data/) (city level); U.S. Department of Education, IPEDS; U.S. Census Bureau income data; USDA Economic Research Service, [Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/).
+- Files: [combined notebook](Combined/code/Combined_College_Town_Rent_Model.ipynb), [report script](Combined/scripts/analyze.py), [data notes](Combined/data/README.md), [cross-validation scores](Combined/data/model_scores_cv.csv) and [test scores](Combined/data/model_scores_test.csv).
+- Reporting approach: DATA 3301 Lab 8, Part B.
+- Tools: Python, pandas, NumPy, scikit-learn, Altair, Google Colab and Quarto.
+- AI disclosure: Claude (Anthropic) helped write this page and the report script from the team's combined notebook. It reproduced the notebook's results, added the persistence check and the corrected model comparison, and drafted the text. The team should review all results and wording and adapt this disclosure to course requirements.
 :::
+
