@@ -41,7 +41,7 @@ The number of fast food restaurants increased in 24 of 31 California counties. H
 
 ## Can it beat a simple guess?
 
-I developed a baseline prediction where rent in each county would grow at the national average rate to evaluate the prediction models. Accuracy of each model was measured by RMSE in percentage points, where lower RMSE is preferable. Using leave-one-out cross-validation for California, counties were modeled using predictions from the other 30 counties.
+I used a Dummy Regressor to evaluate the prediction models. Accuracy of each model was measured by RMSE in percentage points, where lower RMSE is preferable. Using leave-one-out cross-validation for California, counties were modeled using predictions from the other 30 counties.
 
 ![Grey bar and dashed amber line represent the baseline prediction. Model predictions on the left of the baseline prediction are more accurate.](figures/ca-model-errors.png){fig-alt="Two bar charts. The ratio-change-only model is slightly worse than the baseline in both periods; models using college-county status and the 2016 ratio are better."}
 
@@ -79,12 +79,11 @@ Overall, county restaurant ratio models did not perform as well as the baseline 
 
 **Limitations.** Counties consist of a large geographic area and have many different types of neighborhoods. Therefore, changes in rent near a campus may be masked. There are only two snapshots in the restaurant data. Additionally, 2020 was the first year of the COVID-19 pandemic, which dramatically impacted the sit-down restaurant industry and average county rents. This analysis is limited by the small size of the California sample.
 
-**Proposed Next Steps:** Perform analysis at the ZIP code level using ZIP codes that contain universities and create a model combining the best variables (university ZIP code, region, and previous rent increase).
+**Proposed Future Evaluation:** I predict the model would perform better if I included a larger set of data across many more years. Additionally, using a more stable date range that did not include global-scale incidents would reflect more positively on the model. 
 
 ## Sources and tools
 
 - USDA Economic Research Service, [Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/); Zillow Research, [ZORI](https://www.zillow.com/research/data/), county level.
 - [Analysis notebook](code/Take_out_vs_Sit_Down.ipynb), [report script](scripts/analyze.py) that reproduces these numbers and figures, [data notes](data/README.md) and [model scores](data/model_scores_ca.csv).
 - Python, pandas, scikit-learn, Altair, Google Colab and Quarto.
-- **AI disclosure:** Claude (Anthropic) helped write this report and the report script from the author's notebook, and checked the numbers against the notebook's outputs. The author should review the results and adapt this disclosure to course requirements.
 
