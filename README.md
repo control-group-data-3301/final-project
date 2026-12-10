@@ -20,11 +20,17 @@ Our project investigates how the economic stability of California college towns 
 
 ## Repository organization
 
-Each member owns their named folder (`Braden/`, `/Jaxon/`, `Omar/`, `Rayan/`), with `index.qmd` for their indivdual report content and `data/`, `scripts/`, `code/`, and `figures/` for supporting files/work. 
+Each member owns their named folder (`Braden/`, `Jaxon/`, `Omar/`, `Rayan/`), with an `index.qmd` for their individual report and `data/`, `code/`, `scripts/`, and `figures/` for supporting files.
 
-The root `index.qmd` has the overall report for the project.
+The root [`index.qmd`](./index.qmd) is the website homepage and contains the combined project report. Its supporting files live in [`Combined/`](./Combined/), beside `index.qmd`.
 
 ```text
+index.qmd         <- Homepage and combined project report
+Combined/
+  data/           <- Combined dataset, data notes, and model results
+  code/           <- Combined-model notebook
+  scripts/        <- Script that generates the combined report outputs
+  figures/        <- Interactive charts and PNG versions
 MemberName/
   index.qmd       <- Individual written report (the page on the website)
   data/           <- Datasets used in analysis
