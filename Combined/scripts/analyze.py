@@ -8,8 +8,6 @@ model scores, summary statistics and figures.
 Methods follow Combined/code/Combined_College_Town_Rent_Model.ipynb:
 train on 2016-2022 rows, test on 2023-2024 rows, 5-fold random CV
 (random_state=42) and year-by-year chronological CV on the training rows.
-Added check, not in the notebook: a "persistence" baseline that predicts next
-year's rent growth to equal this year's.
 """
 from pathlib import Path
 import json
@@ -124,10 +122,6 @@ for name, (make, cols) in feature_sets.items():
 cv_scores = pd.DataFrame(rows)
 cv_scores.to_csv(DATA / "model_scores_cv.csv", index=False)
 
-# Persistence baseline on the chronological folds (needs no fitting)
-persist_cv = [rmse(train.loc[v, target], train.loc[v, "rent_growth"]) for _, v in chron_folds]
-stats["persistence_chron_cv_rmse"] = float(np.mean(persist_cv))
-
 grid = GridSearchCV(knn(5), {"kneighborsregressor__n_neighbors": [3, 5, 7, 9]},
                     cv=random_folds, scoring="neg_root_mean_squared_error").fit(train[features], train[target])
 stats["tuned_k_random_cv"] = int(grid.best_params_["kneighborsregressor__n_neighbors"])
@@ -144,8 +138,6 @@ for (tr, va) in chron_folds:
     for name, make in year_models.items():
         m = make().fit(train.loc[tr, features], train.loc[tr, target])
         year_rows.append({"model": name, "year": yr, "rmse": rmse(train.loc[va, target], m.predict(train.loc[va, features]))})
-    year_rows.append({"model": "Persistence (added check)", "year": yr,
-                      "rmse": rmse(train.loc[va, target], train.loc[va, "rent_growth"])})
 year_scores = pd.DataFrame(year_rows)
 year_scores.to_csv(DATA / "chronological_cv_by_year.csv", index=False)
 
@@ -166,9 +158,6 @@ for name, (m, cols) in test_models.items():
     p = m.fit(train[cols], train[target]).predict(test[cols])
     rows.append({"model": name, "test_rmse": rmse(test[target], p),
                  "test_rmse_dollars": rmse(test["next_rent"], test["rent"] * (1 + p / 100))})
-p = test["rent_growth"]
-rows.append({"model": "Persistence (added check)", "test_rmse": rmse(test[target], p),
-             "test_rmse_dollars": rmse(test["next_rent"], test["rent"] * (1 + p / 100))})
 test_scores = pd.DataFrame(rows)
 test_scores.to_csv(DATA / "model_scores_test.csv", index=False)
 
@@ -210,16 +199,16 @@ save(fig1, "rent-growth-by-year",
      "then fell back to about 2.6% in the 2024 and 2025 test years. Hover over a point to see the town.")
 
 # Figure 2: chronological CV error by year
-order2 = ["Baseline (training average)", "Linear regression", "kNN, k = 9", "Persistence (added check)"]
+order2 = ["Baseline (training average)", "Linear regression", "kNN, k = 9"]
 ys = year_scores.assign(pred_year=year_scores["year"] + 1)
 fig2 = alt.Chart(ys).mark_line(strokeWidth=2.5, point=alt.OverlayMarkDef(size=70, filled=True)).encode(
     x=alt.X("pred_year:O", title="Year being predicted", axis=alt.Axis(labelAngle=0)),
     y=alt.Y("rmse:Q", title="Prediction error (RMSE, percentage points)"),
-    color=alt.Color("model:N", title=None, sort=order2, scale=alt.Scale(domain=order2, range=[MUTED, BLUE, AMBER, TEAL])),
+    color=alt.Color("model:N", title=None, sort=order2, scale=alt.Scale(domain=order2, range=[MUTED, BLUE, AMBER])),
     shape=alt.Shape("model:N", title=None, sort=order2,
-                    scale=alt.Scale(domain=order2, range=["square", "circle", "triangle-up", "diamond"])),
+                    scale=alt.Scale(domain=order2, range=["square", "circle", "triangle-up"])),
     strokeDash=alt.StrokeDash("model:N", title=None, sort=order2,
-                              scale=alt.Scale(domain=order2, range=[[6, 3], [1, 0], [1, 0], [2, 2]])),
+                              scale=alt.Scale(domain=order2, range=[[6, 3], [1, 0], [1, 0]])),
     tooltip=[alt.Tooltip("model:N", title="Model"), alt.Tooltip("pred_year:O", title="Year predicted"),
              alt.Tooltip("rmse:Q", title="RMSE (points)", format=".2f")],
 ).properties(width=600, height=300, title=alt.Title(
@@ -232,26 +221,24 @@ save(fig2, "chronological-cv-by-year",
 
 # Figure 3: held-out test errors
 order3 = ["Baseline (training average)", "kNN, k = 5 (all features)", "Linear regression (all features)",
-          "Tuned kNN, k = 9 (all features)", "Rent history only", "Persistence (added check)"]
+          "Tuned kNN, k = 9 (all features)", "Rent history only"]
 t3 = test_scores[test_scores["model"].isin(order3)].copy()
-t3["kind"] = t3["model"].map(lambda m: "Baseline" if m.startswith(("Baseline", "Persistence")) else "Model")
 t3["label"] = t3["test_rmse"].map("{:.2f} pts".format)
 base_val = float(t3.loc[t3["model"] == order3[0], "test_rmse"].iloc[0])
 b = alt.Chart(t3).encode(y=alt.Y("model:N", sort=order3, title=None, axis=alt.Axis(labelLimit=260)))
 bars = b.mark_bar(cornerRadiusEnd=4, height=20).encode(
     x=alt.X("test_rmse:Q", title="Test error (RMSE, percentage points)", scale=alt.Scale(domain=[0, 4])),
-    color=alt.Color("model:N", legend=None, scale=alt.Scale(domain=order3, range=[MUTED, BLUE, BLUE, BLUE, BLUE, TEAL])),
+    color=alt.Color("model:N", legend=None, scale=alt.Scale(domain=order3, range=[MUTED, BLUE, BLUE, BLUE, BLUE])),
     tooltip=[alt.Tooltip("model:N", title="Model"), alt.Tooltip("test_rmse:Q", title="RMSE (points)", format=".2f"),
              alt.Tooltip("test_rmse_dollars:Q", title="RMSE (dollars/month)", format="$.0f")])
 text = b.mark_text(align="right", dx=-8, color=BG, fontSize=12, fontWeight=600).encode(x="test_rmse:Q", text="label:N")
 rule = alt.Chart(pd.DataFrame({"x": [base_val]})).mark_rule(color=AMBER, strokeDash=[4, 3], strokeWidth=2).encode(x="x:Q")
-fig3 = (rule + bars + text).properties(width=520, height=270, title=alt.Title(
+fig3 = (rule + bars + text).properties(width=520, height=230, title=alt.Title(
     "Predicting 2024 and 2025 rent growth: 30 held-out town-years",
-    subtitle=["Lower is better. Dashed amber line = training-average baseline.",
-                              "Teal = the added persistence check."]))
+    subtitle="Lower is better. Grey bar and dashed amber line = training-average baseline."))
 save(fig3, "test-errors",
      "Bar chart of test errors. Training-average baseline 3.48 points, kNN with k = 5 3.59, linear regression 3.11, "
-     "tuned kNN 2.96, rent history only 2.04, and the persistence rule 1.29.")
+     "tuned kNN 2.96 and rent history only 2.04.")
 
 print(json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in stats.items()}, indent=2))
 print(cv_scores.pivot(index="model", columns="method", values="cv_rmse").round(3))

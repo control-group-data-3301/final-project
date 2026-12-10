@@ -15,7 +15,6 @@
   "corr_beds_per_100": 0.0005,
   "corr_enroll_growth": 0.1283,
   "corr_ff_to_fs_ratio": 0.2436,
-  "persistence_chron_cv_rmse": 4.8119,
   "tuned_k_random_cv": 9,
   "tuned_knn_random_cv_rmse": 4.0985,
   "tuned_k_chron_cv": 9

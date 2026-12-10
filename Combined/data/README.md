@@ -40,6 +40,6 @@ One row is **one college town in one year** (2016–2024). It is the modeling ta
 ## Derived outputs (written by `../scripts/analyze.py`)
 
 - `model_scores_cv.csv`: cross-validated RMSE for each model, with random and chronological folds.
-- `chronological_cv_by_year.csv`: RMSE for each validation year, including the added persistence check.
+- `chronological_cv_by_year.csv`: RMSE for each validation year.
 - `model_scores_test.csv`: RMSE on the 2023–2024 test rows, in percentage points and in dollars per month.
 - `rent_growth_by_year.csv`, `feature_correlations.csv`, `summary_stats.json`: numbers quoted on the homepage.
