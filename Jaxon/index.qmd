@@ -86,4 +86,5 @@ Overall, county restaurant ratio models did not perform as well as the baseline 
 - USDA Economic Research Service, [Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/); Zillow Research, [ZORI](https://www.zillow.com/research/data/), county level.
 - [Analysis notebook](code/Take_out_vs_Sit_Down.ipynb), [report script](scripts/analyze.py) that reproduces these numbers and figures, [data notes](data/README.md) and [model scores](data/model_scores_ca.csv).
 - Python, pandas, scikit-learn, Altair, Google Colab and Quarto.
+-[Google Colab Notebook](https://colab.research.google.com/drive/1Te5S3Mqu1Qx9n-WAht1exyTUMEIA9SL8)
 
