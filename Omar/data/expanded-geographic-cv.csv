@@ -1,0 +1,33 @@
+Method,Features,MAE,RMSE
+Persistence,Current rent only,125.8143141649353,164.13321659286098
+Training mean,None,570.9381016978676,661.6213395368997
+Linear regression,Demand only,607.8598788168538,697.7783747723249
+Linear regression,Current rent only,86.34150157766486,108.87813484593117
+Linear regression,Rent + demand,92.10767310418152,113.8831280597072
+Linear regression,Enrollment only,549.7304770210732,658.0947978639396
+Linear regression,Off-campus percentage only,451.45583249602146,574.3909152432057
+Linear regression,Rental units only,635.2364161862419,707.7339880698519
+Linear regression,Off-campus students only,651.7466358597865,743.7983358648679
+Linear regression,Rent + off-campus students,88.36521342499351,111.16534392935698
+Linear regression,Rent + rental units,86.77789379757908,112.47718476557436
+Linear regression,Rent + separate components,109.61384799427077,144.29371276602893
+KNN (K=3),Demand only,647.8726401638835,878.0227115085722
+KNN (K=3),Current rent only,180.28393257969043,217.6052020578442
+KNN (K=3),Rent + demand,258.4892807734879,303.606172803097
+KNN (K=3),Enrollment only,747.9148534810441,890.7013027745614
+KNN (K=3),Off-campus percentage only,557.7759955577661,680.6800520032608
+KNN (K=3),Rental units only,679.3401356468717,766.6784933865575
+KNN (K=3),Off-campus students only,818.0897732194636,945.531628825078
+KNN (K=3),Rent + off-campus students,209.86278859495778,253.32562604239672
+KNN (K=3),Rent + rental units,282.84348150118086,321.6533134529816
+KNN (K=3),Rent + separate components,393.7971969323081,461.5282688255706
+Regression tree (depth=2),Demand only,675.8296339766098,917.2534290472158
+Regression tree (depth=2),Current rent only,263.11528992712107,291.38372541662164
+Regression tree (depth=2),Rent + demand,326.474092937988,389.31778230810727
+Regression tree (depth=2),Enrollment only,643.0899593608586,829.3642662437137
+Regression tree (depth=2),Off-campus percentage only,671.1350546238767,794.8006578544923
+Regression tree (depth=2),Rental units only,595.9976664487754,686.8459741542632
+Regression tree (depth=2),Off-campus students only,850.5686975348975,970.590967037972
+Regression tree (depth=2),Rent + off-campus students,348.7794908767883,386.39766190703364
+Regression tree (depth=2),Rent + rental units,263.11528992712107,291.38372541662164
+Regression tree (depth=2),Rent + separate components,323.57926638039066,367.6047843422371

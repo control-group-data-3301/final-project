@@ -1,100 +1,220 @@
 ---
 title: "Can student housing demand predict next year's rent?"
-subtitle: "A historical analysis of California college towns"
+subtitle: "A historical analysis of ten California university cities"
 author: "Omar Mohamed"
+format:
+  html:
+    theme: darkly
+    css: ../styles.css
+    toc: true
+    toc-location: right
+    toc-depth: 2
+    page-layout: article
 ---
 
-## Summary
+## What we found
 
-The student demand ratio did not improve next-year rental price predictions in the historical regression experiment. On the 2024 predictor-year test set (predicting 2025 rent), a model using current rent alone achieved a mean absolute error (MAE) of $55.04 per month, compared with $57.91 when the student demand ratio was added and $569.65 when the ratio was used alone. The persistence baseline achieved $66.94. On the earlier validation set, persistence performed best. These results are preliminary and do not establish that student demand has no effect on rent.
+::: {.finding-panel}
+Student housing demand, as measured here, did not provide a consistent improvement in next-year rent forecasts. Across ten cities, simply predicting that rent would stay unchanged produced an average error of **$60.43 per month** for 2025. Adding student demand to a linear model using current rent reduced its error from $70.05 to $69.59, but did not beat that simple benchmark. Geographic cross-validation favored linear regression using current rent alone. Testing alternative algorithms and rent-growth targets did not establish a stronger role for the demand ratio. These are exploratory findings, not evidence that students have no effect on housing prices.
+:::
 
-## Research question
+## Why might students influence rent?
 
-Can the percentage of housing rented by students living off-campus predict rental prices in a college town? To make this question measurable using available data, I operationalize student housing demand as the estimated number of off-campus or commuting undergraduate students per renter-occupied housing unit. I examine whether that ratio in year *t* helps predict monthly rent in year *t + 1*, and whether it provides information beyond current rent.
+A university attracts thousands of students, many of whom need somewhere to live. If more students seek housing in a town with a limited rental stock, we might expect more competition for rentals and higher prices. But that intuition raises a separate question: can information about students help us **predict** what rent will be next year, beyond what we already know about rent today?
 
-This question contributes to the group's investigation of the economics of California college towns by evaluating a potential indicator of future housing costs.
+This is my contribution to Control Group's investigation of economic stability in California college towns. I focus on rental prices as one aspect of affordability, not a complete measure of economic stability.
 
-## Data
+## How can we measure student housing demand?
 
-The historical modeling dataset contains 18 city-year observations from 2021–2024 across Berkeley, Chico, Davis, San Luis Obispo and Santa Cruz. Davis appears only in 2023 and 2024; the other cities appear in all four predictor years.
+I originally wanted to measure the percentage of housing rented by off-campus students. The available data do not directly identify which households contain students, so I constructed a proxy from three ingredients:
 
-| Source | Variable | Purpose |
+| Source | Variable | Why it matters |
 |---|---|---|
-| IPEDS | Undergraduate enrollment | Estimate student population |
-| University Common Data Sets (section F1) | Off-campus or commuting percentage | Estimate off-campus student count |
-| Census ACS five-year estimates, B25003 | Renter-occupied housing units | Approximate rental housing supply |
-| Zillow | Monthly rent estimates | Current rent and next-year target |
+| [IPEDS](https://nces.ed.gov/ipeds/use-the-data) | Undergraduate enrollment | Size of the student population |
+| University Common Data Sets (section F1) | Off-campus or commuting percentage | Approximate students not living in affiliated housing |
+| [Census ACS](https://data.census.gov/), five-year estimates, table B25003 | Renter-occupied housing units | Scale of the local occupied rental stock |
+| [Zillow Research](https://www.zillow.com/research/data/) | Annual average of monthly rent estimates | Current rent and next-year outcome |
 
-The ACS denominator is from the preceding year. The cleaned data and CDS source locations are retained in the [cleaned modeling dataset](data/modeling_data.csv). Some historical source files were reconstructed from previously verified terminal output rather than recovered as original raw downloads; see [reconstruction notes](data/RECONSTRUCTED_FILES.txt).
-
-## Methods
-
-The student demand ratio is calculated as:
+The estimated off-campus student count is enrollment multiplied by the off-campus percentage. Dividing by the rental stock lets us compare universities in cities of very different sizes:
 
 $$
-D_t = \frac{E_t \times (P_t / 100)}{H_{t-1}}
+D_t = \frac{E_t(P_t/100)}{H_{t-1}}
 $$
 
-where $E_t$ is undergraduate enrollment, $P_t$ is the off-campus or commuting percentage, and $H_{t-1}$ is the preceding year's renter-occupied housing units. For example, a ratio of 0.9 means an estimated 0.9 off-campus or commuting undergraduates per renter-occupied unit. It is not the fraction of units actually rented by students, and values can exceed one.
+Here $E_t$ is enrollment, $P_t$ is the percentage living off campus or commuting, and $H_{t-1}$ is the preceding year's renter-occupied units. For Berkeley in 2021, for example, the cleaned data show 31,814 undergraduates, 74% off campus or commuting, and 26,204 renter-occupied units. The ratio is approximately 0.90.
 
-I joined the student and housing data with the historical rental data by city and year. I compared four approaches:
+That is an estimated number of students per rental unit, not a percentage of homes rented by students. A ratio above one is possible: students may share housing, live outside city limits or commute from a family home. Occupied units are also not a count of available listings.
 
-- **Persistence baseline:** predict next year's rent using current rent unchanged.
-- **Rent-only linear regression:** use current rent as the predictor.
-- **Demand-only linear regression:** use the student demand ratio as the predictor.
-- **Combined linear regression:** use both current rent and the student demand ratio.
+## From five cities to ten
 
-The regression pipeline fits standardization and the model using training data only. The [analysis script](scripts/analyze.py) reproduces the comparisons from the included cleaned data.
+The original experiment covered Berkeley, Chico, Davis, San Luis Obispo and Santa Cruz: 18 city-year observations. Demand-only regression was weak, and adding demand to current rent increased errors on both the earlier validation and the 2025 holdout. Was the finding simply a consequence of limited data?
 
-## Evaluation
+I expanded the sample to include Irvine, San Diego, Merced, Sacramento and Long Beach. The two cleaned tables contain 37 university-city-year rows and 40 rental rows. An inner join on city and predictor year yields 37 matched observations with no missing values in the resulting analysis variables. Davis lacks verified housing percentages for 2021 and 2022, and Sacramento lacks one for 2022; those three rows are excluded rather than filled in. The rental history itself remains complete.
 
-I used chronological splits to reflect the forecasting question rather than randomly mixing years.
+| Predictor year | Observations | Target year |
+|---|---:|---:|
+| 2021 | 9 | 2022 |
+| 2022 | 8 | 2023 |
+| 2023 | 10 | 2024 |
+| 2024 | 10 | 2025 |
 
-| Stage | Training predictor years | Holdout predictor year | Target year | Holdout rows |
-|---|---|---|---|---:|
-| Validation | 2021–2022 | 2023 | 2024 | 5 |
-| Test | 2021–2023 | 2024 | 2025 | 5 |
+The following investigation uses this expanded dataset. The [executed notebook](code/expanded-analysis.ipynb) contains the original Altair exploration and modeling code; the figures below are reproduced from the supplied cleaned tables.
 
-MAE measures the average absolute error in dollars per month. RMSE gives greater weight to larger errors. Lower values are better for both metrics. These are historical backtests, not prospective forecasts; actual source release dates have not yet been audited.
+## What do the data tell us before modeling?
 
-## Findings
+### Rental markets have very different starting points
 
-![Student demand ratio versus next-year monthly rent, by city.](figures/demand-rent.png)
+Zillow's annual averages show rent increasing in each observed city over 2021–2025. But cities also differ substantially in their price levels. A forecast needs to account for these persistent differences, not just the number of students.
 
-The pooled Pearson correlation between the student demand ratio and next-year rent is approximately 0.27. This is a weak positive linear association across the available city-year observations, not evidence of causation.
+![Annual average monthly rent in ten cities, using all 40 rent-table rows and the 2025 targets.](figures/expanded-rent-history.png)
 
-| Model | Validation MAE | Validation RMSE | Test MAE | Test RMSE |
-|---|---:|---:|---:|---:|
-| Persistence | 67.21 | 83.85 | 66.94 | 75.26 |
-| Rent-only | 87.00 | 101.44 | 55.04 | 63.52 |
-| Demand-only | 529.84 | 645.49 | 569.65 | 617.06 |
-| Combined | 97.36 | 112.59 | 57.91 | 65.78 |
+### Student populations need context
 
-All errors are in dollars per month.
+The 2024 demand ratios vary considerably across cities. A large university does not necessarily produce a high ratio if its surrounding city has a large rental stock. Normalizing by housing units captures that distinction, but can also make the ratio sensitive to geographic boundaries.
 
-![Mean absolute error across the historical validation and test sets.](figures/model-errors.png)
+![Estimated off-campus or commuting students per occupied rental unit in 2024.](figures/expanded-demand.png)
 
-The demand-only model had substantially larger errors than the alternatives. Adding demand to current rent also increased MAE and RMSE in both holdouts relative to rent-only regression. Although rent-only regression outperformed persistence on the test set, persistence was stronger on the validation set. Because the validation winner differs from the test winner, the test results should be treated as a comparison rather than used to retrospectively select a model and claim an unbiased estimate of its performance.
+### Does a higher ratio correspond to higher future rent?
 
-## Limitations
+Each point is one city-year observation. The fitted trend line summarizes the pooled linear relationship. The Pearson correlation is only **0.055** in the expanded sample, compared with approximately 0.27 in the original report. A value near zero indicates little overall linear association, not proof that no relationship exists.
 
-- The ratio measures potential demand, not observed student occupancy. Students can commute from outside the city or share a unit.
-- Only 18 observations and five cities are available, with five observations per holdout. Repeated observations within cities are not independent.
-- ACS five-year estimates smooth changes over time; geography and release dates may not align perfectly with university and rent data.
-- Some historical ACS and IPEDS inputs were reconstructed. The original source files and the CDS reporting-year ambiguity documented for Cal Poly should be verified before final submission.
-- Current rent captures persistent differences between cities, while omitted factors such as housing construction, income and local economic conditions may also matter.
+![Student demand ratio versus next-year monthly rent, 37 observations.](figures/expanded-association.png)
 
-## Discussion and next steps
+### What if the important outcome is rent growth?
 
-The current evidence does not support using the student demand ratio as a standalone predictor of next-year rent levels. The ratio may nevertheless be useful for studying within-city rent changes rather than differences in absolute rent across cities. A next step is to test whether changes in the ratio predict rent growth, expand the historical dataset where possible, and evaluate all alternatives against appropriate baselines using chronological validation. These are proposed analyses, not completed findings.
+A city may have expensive housing regardless of student demand. Perhaps the ratio is more closely related to how fast rent increases. The correlation with next-year percentage rent growth is **−0.060**, and with dollar rent change it is **−0.023**. Neither shows a strong pooled linear relationship. I return to these alternative targets in a prediction experiment later.
 
-## References and tools
+![Demand ratio versus next-year percentage rent growth.](figures/expanded-growth.png)
 
-- [IPEDS data](https://nces.ed.gov/ipeds/use-the-data)
-- University Common Data Sets, section F1; [source inventory](data/housing_percentages_sources.csv).
-- [U.S. Census ACS data](https://data.census.gov/), table B25003.
-- [Zillow Research data](https://www.zillow.com/research/data/).
-- Python, pandas, NumPy, scikit-learn, Matplotlib, Jupyter/Google Colab and Quarto.
-- ChatGPT assisted with drafting this report, reconstructing documented project materials and preparing the website and analysis comparison. The author should verify all results and adapt the disclosure to course requirements.
+### Are differences between cities hiding a relationship?
 
-Supporting materials: [historical analysis notebook](code/historical-analysis.ipynb), [modeling dataset](data/modeling_data.csv), [model scores](data/model_scores.csv).
+To separate city-level differences from changes over time, I subtract each city's mean demand ratio and mean future rent from its observations. The resulting pooled within-city correlation is **−0.271**. It differs from the near-zero overall correlation, but the sample is small and the association remains descriptive. The means use all years, so they are not inputs to a forecasting model.
+
+Taken together, these patterns motivate testing demand against a predictor that already captures local price levels: current rent.
+
+![Within-city deviations from mean demand and mean next-year rent.](figures/expanded-within.png)
+
+## Can student demand beat a simple forecast?
+
+Before fitting a model, we need a benchmark. **Persistence** predicts that next year's monthly rent will equal this year's. It requires no model training. I compare it with three linear regressions: demand only, current rent only, and current rent plus demand. A linear regression fits a weighted sum of the predictors to estimate next year's rent.
+
+To make this a forecasting experiment rather than a random split, I train on the 27 observations from predictor years 2021–2023 and evaluate on the ten observations from 2024, predicting 2025 rent. The annual current-rent estimate must be available before making the forecast; release-date alignment has not been fully audited.
+
+Mean absolute error (MAE) measures how many dollars per month a prediction misses by, on average. Root mean squared error (RMSE) gives larger errors more weight. Lower values are better. See course notebooks DS12 (Linear Regression) and DS13 (Model Evaluation).
+
+### Demand alone is not enough
+
+The demand-only regression misses by $522.02 per month on average. In contrast, using current rent reduces MAE to $70.05. This is consistent with the exploratory correlations: current rent and next-year rent have a pooled correlation of 0.987.
+
+![2025 forecast MAE for four approaches across all ten cities. Lower is better.](figures/expanded-holdout.png)
+
+### Does combining the predictors help?
+
+Adding demand reduces MAE by just $0.46, to $69.59, while increasing RMSE from $75.23 to $75.71. Persistence is better than either regression on both metrics ($60.43 MAE and $66.04 RMSE). The small MAE improvement is not a consistent gain across metrics or evidence of a meaningful effect.
+
+### Why is the demand-only model so inaccurate?
+
+The dashed diagonal represents perfect predictions. The demand-only model produces values clustered around a similar rent level even when the actual cities span a much wider price range. The current-rent models follow the diagonal far more closely. The plots make visible what the error scores alone cannot explain.
+
+![Actual versus predicted 2025 rent, using equal axes and a perfect-prediction diagonal in each panel.](figures/expanded-predictions.png)
+
+| Model | MAE ($/month) | RMSE ($/month) |
+|---|---:|---:|
+| Persistence | 60.43 | 66.04 |
+| Current rent only | 70.05 | 75.23 |
+| Demand only | 522.02 | 600.42 |
+| Rent + demand | 69.59 | 75.71 |
+
+The expanded combined regression estimates a demand coefficient of −15.507 dollars per unit of the ratio after controlling for current rent, whereas the demand-only coefficient is +88.840. The change in sign shows that the fitted relationship depends on what else is included. Neither coefficient is a causal estimate.
+
+## Did expanding the dataset actually help?
+
+Comparing the old five-city score directly to the new ten-city score would change both the training and evaluation populations. To isolate the effect of additional training data, I refit the three regressions using either the original 13 training observations or all 27, and evaluate both on the same five original cities in 2025, using the same current data vintage.
+
+![Original versus expanded training data, evaluated on the identical five-city test set.](figures/expanded-same-five.png)
+
+| Model | Original training MAE | Expanded training MAE |
+|---|---:|---:|
+| Demand only | 569.65 | 537.52 |
+| Current rent only | 55.04 | 63.54 |
+| Rent + demand | 57.91 | 57.46 |
+
+More training data does not uniformly improve forecasts. The combined model improves only slightly; rent-only regression gets worse. Demand alone remains weak. Persistence on those same five cities has an MAE of $66.94.
+
+A second comparison holds the expanded training data fixed and changes the evaluation group. On the original cities, the combined model achieves $57.46 MAE versus $63.54 for rent alone. On the five newly added cities, it achieves $81.72 versus $76.56 for rent alone, and persistence reaches $53.92. These are not unseen cities: all ten are represented in training. The contrast suggests the value of the ratio varies across market groups.
+
+## Could a different model uncover a relationship?
+
+Linear regression assumes a linear relationship between predictors and the target. Perhaps the ratio contributes through a nonlinear pattern instead. I also want to know whether a model can generalize to a different city, rather than just forecast a later year for cities it already knows.
+
+I therefore switch to **leave-one-city-out cross-validation** on the 2021–2023 training data only. Each fold holds out all rows from one city and trains on the other nine; predictions from the ten folds are pooled to calculate MAE and RMSE. This is a geographic test, not a chronological forecast: the training cities may contain later years than a held-out row. The 2024 predictor-year rows remain outside this model-selection exercise.
+
+I compare linear regression, K-nearest neighbors (KNN, initially three neighbors), and a regression tree with maximum depth two. KNN predicts using nearby observations in feature space; I standardize features inside each training fold so dollars do not overwhelm the ratio. A regression tree splits observations by predictor thresholds and predicts the mean rent within a terminal group. The depth limit helps constrain complexity. These experiments extend course notebooks DS11, DS13, DS14, DS18 and Lab 5.
+
+### Which approach generalizes best to other cities?
+
+For each method, I compare ten feature sets (including the individual components of demand) and retain its lowest pooled MAE. Linear regression using current rent alone is best among the tested configurations at $86.34, ahead of persistence at $125.81, KNN at $180.28 and the tree at $263.12. The training-mean benchmark is $570.94. These are selection results, not independent estimates of a selected winner's future performance.
+
+![Best feature set for each method in training-only geographic cross-validation.](figures/expanded-cv-best.png)
+
+### Is demand useful across algorithms?
+
+For every algorithm, current rent alone has lower MAE than current rent plus the demand ratio. Linear regression changes from $86.34 to $92.11; KNN from $180.28 to $258.49; and the tree from $263.12 to $326.47. The ratio alone performs worse still. Thus the result is not confined to the original linear model.
+
+![Geographic cross-validation MAE for three feature sets across three algorithms.](figures/expanded-cv-demand.png)
+
+### Could better KNN settings change the outcome?
+
+I hold the features fixed at rent plus demand and use grid search to compare six neighbor counts (1, 2, 3, 4, 5, 7), two distance metrics and two weighting approaches. The best combination is four neighbors, Euclidean distance and distance weighting, with a mean fold MAE of $241.83. This is an average of fold scores, not the pooled MAE used in the preceding charts; it should not be compared directly as if the metrics were identical. The tuned KNN is not independently evaluated on the 2025 holdout in this notebook.
+
+![KNN mean fold MAE across neighbor counts, distance metrics and weighting choices.](figures/expanded-knn.png)
+
+Testing the ratio's components separately does not change the main conclusion. In linear regression, rent plus rental units ($86.78) and rent plus off-campus student counts ($88.37) come close to, but do not beat, rent alone. Using all three separate components with rent increases pooled MAE to $109.61. The [complete cross-validation results](data/expanded-geographic-cv.csv) document all candidates rather than only the winners.
+
+## Are we predicting the wrong outcome?
+
+Rent levels largely reflect existing differences between markets. If student demand influences *changes* in prices instead, predicting those changes might reveal information that a model of price levels misses.
+
+I fit linear regressions on two alternative targets: next year's dollar change in monthly rent, and next year's percentage growth. To compare fairly with persistence, I convert each predicted change back into a predicted monthly rent. Future rent and growth are targets, never input features.
+
+![Alternative-target forecast errors, converted back into monthly rent dollars, alongside persistence.](figures/expanded-targets.png)
+
+The best alternative is demand-only regression predicting dollar change, with an MAE of $67.66 and RMSE of $70.91. This is much better than using demand alone to predict the absolute level, partly because the current rent is used when converting a predicted change back into a price. But it still fails to beat persistence. Predicting percentage growth with the combined features yields $70.54 MAE, also above the benchmark.
+
+There is another useful connection: with ordinary linear regression, fitting dollar change using current rent as a feature and adding current rent back is algebraically equivalent to fitting next-year rent directly using the same predictors. That explains why the rent-only and combined dollar-change models reproduce the earlier errors ($70.05 and $69.59). It is not independent confirmation of improved performance.
+
+## What are the forecasts getting wrong?
+
+A single MAE can hide large differences in individual cities. I inspect signed errors (predicted minus actual), so negative values mean underprediction and positive values mean overprediction.
+
+![Signed 2025 errors by city for persistence and the two current-rent regressions.](figures/expanded-errors.png)
+
+Persistence underpredicts all ten cities because their recorded rent increased. The largest miss is San Luis Obispo ($133.72). The combined model comes within $1.35 in San Luis Obispo but overpredicts nine other cities, including Irvine by $105.76 and San Diego by $101.79. The rent-only model overpredicts all ten, though by just $6.80 in San Luis Obispo. Demand-only regression has much larger misses, including Irvine ($1,045.12 absolute error) and Chico ($938.79). The figure omits that model to keep differences among the three stronger approaches readable; all predictions are in the [prediction table](data/expanded-predictions.csv).
+
+These patterns are consistent with a change in growth between training and evaluation years, but the experiment does not isolate the cause. Differences in market boundaries, commuting behavior and housing supply are plausible explanations to investigate, not established explanations for individual errors.
+
+## What can we conclude?
+
+The expanded analysis provides little evidence that the constructed student demand ratio consistently improves rent prediction beyond current rent. That conclusion survives changing the training population, examining geographic generalization, comparing algorithms, and predicting alternative targets. There are small improvements in selected comparisons, but they do not consistently translate into stronger forecasts. For the original task of estimating 2025 rent for these ten cities, persistence is the best observed benchmark. For geographic generalization in the training period, rent-only linear regression is the strongest tested configuration.
+
+This makes model evaluation and feature engineering important parts of my investigation: the economic intuition behind a variable is not sufficient to establish predictive usefulness. The findings do not rule out student housing pressure as a real economic mechanism. They show that this proxy and dataset are not enough to demonstrate reliable incremental forecasting value.
+
+### Limitations and next steps
+
+- Only ten distinct markets and 37 observations; repeated observations within cities are not independent. The 2025 holdout has been used repeatedly for exploratory comparisons and is not an untouched final test.
+- Missing CDS percentages exclude Davis 2021–2022 and Sacramento 2022. Long Beach 2023 is derived as 100 minus 8.8% affiliated housing; Cal Poly 2023 has a reporting-year caveat. The original report also documents reconstructed historical inputs; raw-source provenance and publication dates should be verified.
+- ACS five-year estimates smooth changes over time. UC San Diego is matched to San Diego as a whole; city boundaries and university housing markets may differ. Commuters and shared units make the ratio an imperfect proxy.
+- The models omit factors such as housing construction, income, local policy and broader economic changes. Prediction and causation remain distinct.
+- A next investigation could use a more direct measure of student renters, changes in demand rather than its level, richer housing supply information and additional future years. Pre-specifying a model-selection procedure and testing it on new data would provide stronger evidence.
+
+## References and reproducibility
+
+- [IPEDS data](https://nces.ed.gov/ipeds/use-the-data), undergraduate enrollment.
+- University Common Data Sets, Section F1, housing percentages; see the [original source inventory](data/housing_percentages_sources.csv) where available.
+- [US Census ACS](https://data.census.gov/), five-year estimates, B25003, occupied housing tenure.
+- [Zillow Research data](https://www.zillow.com/research/data/), rental estimates.
+- DATA 3301: DS07 and DS08 (exploration and visualization); DS11 (KNN); DS12 (linear regression); DS13 and DS14 (evaluation and selection); DS18 (decision trees, extended to regression); Labs 3–5 and [Lab 8 reporting guidance](../docs/Lab8_DATA3301.ipynb).
+
+Supporting materials: [expanded executed notebook](code/expanded-analysis.ipynb), [cleaned college data](data/expanded_college_historical.csv), [cleaned rent data](data/expanded_zillow_historical.csv), [figure regeneration script](scripts/expanded_figures.py), [holdout scores](data/expanded-holdout.csv), [same-five comparison](data/expanded-same-five.csv), [geographic CV scores](data/expanded-geographic-cv.csv), [KNN grid results](data/expanded-knn-grid.csv), [alternative-target scores](data/expanded-alternative-targets.csv), [predictions](data/expanded-predictions.csv), and [original reconstruction notes](data/RECONSTRUCTED_FILES.txt).
+
+Python, pandas, NumPy, scikit-learn, Altair (notebook exploration), Matplotlib (static report figures), Google Colab and Quarto were used. ChatGPT assisted with drafting, explaining the analysis, reproducing model results and creating the report figures; the author should verify the disclosure against course requirements.

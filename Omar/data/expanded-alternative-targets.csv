@@ -1,0 +1,7 @@
+Target,Features,MAE,RMSE
+rent_change,Demand only,67.65554411243711,70.91381225144262
+rent_change,Current rent only,70.05048143411348,75.22819666297947
+rent_change,Rent + demand,69.59294766501876,75.71407216986628
+rent_growth_pct,Demand only,74.32530220994224,84.1894994753947
+rent_growth_pct,Current rent only,71.4562535193053,77.32526577582647
+rent_growth_pct,Rent + demand,70.5396218849462,78.44070636140155
