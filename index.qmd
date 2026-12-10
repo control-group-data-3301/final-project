@@ -25,7 +25,7 @@ How will the economies of California’s college towns change over the long term
 ::: {.home-report}
 ## Does our combined data predict next year's rent growth?
 
-::: {.finding-panel}
+:::
 Unfortunately, this was not the case. We integrated historical rent, college cost burden, off-campus housing demand, and the ratio of fast food to sit-down restaurants in 15 California college towns from 2016 to 2024 to construct the most comprehensive dataset possible. We developed a series of models based on this data, the best of which predicted 2024-2025 rent growth with an error of about 3.0 percentage points. This slightly outperforms the baseline average rent growth of the training years, which was 3.5 percentage points.
 :::
 
