@@ -2,6 +2,7 @@ from pathlib import Path
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict, GridSearchCV
@@ -29,11 +30,15 @@ fig,ax=plt.subplots(figsize=(8,4.5))
 for city,g in history.groupby('city'): ax.plot(g.year,g.rent,marker='o',label=city,color=colors[city])
 ax.set(xticks=range(2021,2026),ylabel='Average monthly rent ($)',xlabel='Year'); ax.legend(loc='center left',bbox_to_anchor=(1,0.5),fontsize=9,frameon=False); ax.grid(alpha=.2); save('rent-history')
 def scatter(x,y,xlabel,ylabel,name,center=False):
- fig,ax=plt.subplots(figsize=(7.5,4.6)); data=df.copy();
+ fig,ax=plt.subplots(figsize=(8.4,4.8)); data=df.copy();
  if center:
   for c in [x,y]: data[c]=data[c]-data.groupby('city')[c].transform('mean')
- for city,g in data.groupby('city'): ax.scatter(g[x],g[y],color=colors[city],label=city,s=44,alpha=.85)
- a,b=np.polyfit(data[x],data[y],1); xx=np.array([data[x].min(),data[x].max()]); ax.plot(xx,a*xx+b,color='#222',lw=1.6); ax.set(xlabel=xlabel,ylabel=ylabel); ax.legend(loc='center left',bbox_to_anchor=(1,.5),fontsize=9,frameon=False); ax.grid(alpha=.2); save(name)
+ markers=dict(zip(range(2021,2025),['o','s','^','D']))
+ for (city,year),g in data.groupby(['city','year']): ax.scatter(g[x],g[y],color=colors[city],marker=markers[year],s=60,alpha=.9,edgecolors='white',linewidths=.4)
+ a,b=np.polyfit(data[x],data[y],1); xx=np.array([data[x].min(),data[x].max()]); ax.plot(xx,a*xx+b,color='#222',lw=1.6); ax.set(xlabel=xlabel,ylabel=ylabel); ax.grid(alpha=.2); ax.set_axisbelow(True)
+ city_handles=[Line2D([],[],marker='o',linestyle='',color=c,label=k,markersize=6) for k,c in colors.items()]
+ year_handles=[Line2D([],[],marker=m,linestyle='',color='#444',label=str(yr),markersize=6) for yr,m in markers.items()]
+ legend=ax.legend(handles=city_handles,title='City',loc='upper left',bbox_to_anchor=(1.02,1),frameon=False,fontsize=8); ax.add_artist(legend); ax.legend(handles=year_handles,title='Predictor year',loc='lower left',bbox_to_anchor=(1.02,0),frameon=False,fontsize=8); save(name)
 scatter('student_demand_ratio','next_year_rent','Student demand ratio','Next-year rent ($)','association'); scatter('student_demand_ratio','rent_growth_pct','Student demand ratio','Next-year rent growth (%)','growth'); scatter('student_demand_ratio','next_year_rent','Demand minus city mean','Future rent minus city mean ($)','within',True)
 def metric(y,p): return dict(MAE=mean_absolute_error(y,p),RMSE=np.sqrt(mean_squared_error(y,p)))
 y=test.next_year_rent; preds=pd.DataFrame({'city':test.city,'actual':y,'Persistence':test.rent}); rows=[{'Model':'Persistence',**metric(y,test.rent)}]
