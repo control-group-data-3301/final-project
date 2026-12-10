@@ -3,59 +3,63 @@ title: "Does a college football team’s win percentage predict next year’s re
 author: "Braden O'Donnell"
 ---
 
-## What I wanted to find out
+## Our Goal
+Our group is studying affordability in California college towns. I wanted to see if a football team’s win percentage could help predict how much rent would grow in the town the following year. I was thinking about what draws people to certain colleges and I’ve noticed friends and people wanting to go to schools with better football teams so I thought maybe this could have an effect.
 
-Our group is studying affordability in California college towns. I wanted to see if a football team's win percentage could help predict how much rent would grow in its city the following year.
+My results were mixed. The mean baseline did best during random cross-validation which essentially showed the football team’s win percentage does not help prediction. However, tuned KNN did best on my held-out test data. The test set only had 16 observations, so I can’t tell how well the model will work in future years or whether football causes rents to change.
 
-My results were mixed. The mean baseline did best during random cross-validation, but tuned KNN did best on my held-out test data. The test set only had 16 observations, so I can't tell how well the model will work in future years or whether football causes rents to change.
 
 ## Getting the data ready
 
-I used [Zillow's city rental data](https://files.zillowstatic.com/research/public_csvs/zori/City_zori_uc_sfrcondomfr_sm_month.csv) and records from the [CollegeFootballData API](https://api.collegefootballdata.com/records). I calculated each team's win percentage by dividing wins by games played. For rent, I averaged each city's monthly estimates by year, keeping only years with all 12 months. I used percentage growth because rent prices differ across cities.
+I started by collecting football records from the CollegeFootballData API and rental data from Zillow. Since teams play different numbers of games, I used win percentage instead of total wins so I could compare them fairly. For rent, I calculated the average monthly rent for each year, only using years with all 12 months of data. I then calculated the percentage change in rent from one year to the next. I chose percentage growth instead of dollar changes because rent is much more expensive in some cities than others.
 
-I joined the data by city and season, matching each football season with the following year's rent growth. For example, the 2022 season is paired with rent growth from 2022 to 2023. After removing rows missing win percentage or rent growth, I had 70 observations from eight teams. I found no missing values or duplicate team-seasons in the final dataset. Some cities had less data than others; Cal Poly had six seasons. I didn't record how many rows were unmatched or dropped.
+Once I had both datasets ready, I combined them by city and season. Since I wanted to see if football performance could help predict future rent growth, I matched each season with the following year's rent growth. For example, the 2022 football season was matched with rent growth from 2022 to 2023. After removing observations without the information I needed, I was left with 70 observations across eight teams. I also checked for missing values and duplicate team-seasons to make sure the final dataset was ready for modeling. Some teams had fewer seasons included because I only kept years where I could match football records with complete rent data.
+
 
 ## What the data showed
 
-The average win percentage was about 49%, and average following-year rent growth was 4.67%. The correlation between win percentage and rent growth was 0.046, which is very close to zero. Figure 1 shows the relationship for each team-season.
+Average win percentage was about 49%, and average following-year rent growth was 4.67%. The correlation between the two was 0.046, indicating almost zero correlation. Figure 1 shows the data points.
 
 ![Football win percentage and following-year rent growth for 70 team-seasons, colored by team.](figures/win-rent.png){fig-alt="Scatterplot of win percentage against following-year rent growth; points show little linear pattern."}
 
-*Figure 1. Win percentage and following-year rent growth. The points don't show a clear linear pattern.*
+*Figure 1. Win percentage and following-year rent growth.*
 
-Teams with winning records had average following-year growth of 4.80%, compared with 4.55% for the others. The difference was small, and it doesn't account for differences between cities or years.
+Following-year average rent growth for teams with winning records was 4.80%, compared to 4.55% for teams with losing records. The difference is minor and may be attributed to a number of other factors like difference in city and year of the observation.
+
 
 ## Comparing my models
 
-I used win percentage to predict following-year rent growth. I trained on football seasons through 2022 and held out 2023 and 2024 for testing. That gave me 54 training observations and 16 test observations.
+I used win percentage to predict following-year rent growth. I trained the models on football seasons up to the year 2022 and tested them on 2023 and 2024. This resulted in 54 training observations and 16 test observations.
 
-I started with a baseline that predicts the average rent growth from the training data. I also tried linear regression, which fits a straight line, and KNN, which predicts using seasons with similar win percentages. I tested 3, 5, 7, and 9 neighbors using random five-fold cross-validation; three had the lowest KNN error.
+I used a baseline model predicting average rent growth on the training set. I then tested linear regression and KNN to forecast using seasons with similar win percentages. I evaluated 3, 5, 7, and 9 neighbors using random 5-fold cross-validation. Win percentage predictions using 3 neighbors of the win percentage gave the least prediction error using the KNN model.
 
-I compared the models using RMSE, a measure of prediction error that gives larger mistakes more weight. Here it's measured in percentage points of rent growth, and lower is better. The cross-validation scores in Table 1 are averages across the five folds.
+I evaluated the models using RMSE. RMSE penalizes larger prediction errors and lower scores are better. Table 1 shows prediction error scores using 5-fold cross-validation.
 
 **Table 1.** Random cross-validation and held-out test RMSE.
 
 {{< include tables/model-results.md >}}
 
-The baseline performed best during cross-validation. After that, I tested the models on the seasons I had set aside. Tuned KNN had the lowest test RMSE at 2.344, compared with 3.065 for the baseline. Linear regression was about the same as the baseline, while KNN with five neighbors did worst. I chose three neighbors using the training folds, not the test results. The same folds were used to tune KNN and report its CV score.
+In the cross-validation analysis the baseline model was superior. I tested each model on the withheld test observations. Tuned KNN had test RMSE of 2.344 compared to baseline of 3.065. Linear regression was comparable to the baseline. KNN with 5 neighbors had the highest test error of the group. Note that KNN with 3 neighbors was chosen based on the training folds.
+
 
 ## My focus area: Model evaluation
 
-I compared random and chronological cross-validation to see how the evaluation method affected my results. Random folds mix seasons, while my chronological folds train on earlier seasons and validate on the next one. I used validation seasons 2018–2022. I think the chronological approach makes more sense for predicting future rent growth, although I still need to check when the data would actually have been available.
+I also compared the models using chronological cross-validation, in addition to random cross-validation. My chronological folds train on previous seasons to validate on the following season. I evaluated the seasons 2018-2022. I think using chronological folds is more reasonable to make forecasts for following seasons, although I have to check availability of each year’s data.
 
 **Table 2.** Average RMSE for random and chronological cross-validation.
 
 {{< include tables/validation-comparison.md >}}
 
-Random cross-validation gave lower errors for every model, and the baseline was best under both methods. Some of the difference could be because the earlier chronological folds had fewer training observations. The nine-neighbor KNN in Table 2 is a separate comparison from the three-neighbor KNN I tuned earlier.
+The error of all models on random cross-validation was less, and average error of all models on random cross-validation was less than average error on chronological cross-validation. Average prediction of the baseline was less on random cross-validation than on chronological cross-validation. This may also be because chronological cross-validation had less training observations per fold.
 
-I also looked at errors by year in Figure 2. All four models had their largest errors for the 2020 and 2021 football seasons, which correspond to rent growth in 2021 and 2022. This could be related to changes in the rental market during and after COVID, but I can't establish that from this analysis.
+Figure 2 shows errors of the models for the seasons of 2020 and 2021. For these seasons predictions of rent growth were made for years 2021 and 2022. These errors may be caused by the shift in the rental market because of Covid, but I don’t have enough data to prove it.
 
 ![Chronological validation RMSE by football season and model.](figures/validation-by-season.png){fig-alt="Line chart of model error by season; errors are highest in 2020 and 2021."}
 
 *Figure 2. Chronological validation error by football season.*
 
-To understand those errors, I looked at actual rent growth during the validation years. The 2020 season had the most variation across cities, with a standard deviation of 6.05 percentage points. The 2021 season had the highest average following-year growth at 9.60%, as shown in Table 3.
+I then investigated actual rent growth in the validation years. Rent growth during the 2020 season had the highest variation, with a standard deviation of 6.05 percentage points, across the cities in the dataset. Subsequent average rent growth after the 2021 season was also the highest, at 9.60%, as shown in Table 3.
+
 
 **Table 3.** Following-year rent growth by football season.
 
@@ -63,12 +67,13 @@ To understand those errors, I looked at actual rent growth during the validation
 
 ## What I learned and limitations
 
-I learned that model performance can look different depending on how I evaluate it and which years I predict. My dataset is small, cities have different housing markets, and many things besides football affect rent. Zillow's index estimates typical asking rent across a city, not what every household pays. My results don't show that football causes rent changes.
+The biggest thing I learned from this project was how much the way I evaluate a model can affect my results. During random cross-validation, the baseline performed best, but when I tested on the years I had set aside, tuned KNN did better. I also found that the models struggled more during certain years, especially around the COVID rental market changes. This showed me why it's important to test models on different years instead of just relying on one evaluation method.
 
-I also haven't checked whether all training targets and source data would have been available when a real forecast was made. The combined CSV and reproduction script can recreate the model results, but the original football JSON files and exact Zillow download aren't in the repository, so the original data collection can't yet be reproduced exactly. Details are in `Braden/README.md`.
+One of my biggest limitations was the amount of data I had. I only had 70 observations across eight teams, with just 16 used for testing. Since rent is affected by so many things besides football, I wouldn't expect win percentage alone to be a very reliable predictor. My results also don't mean that winning football games causes rent to increase.
+
+
+
 
 ## Sources and tools
 
-- [Zillow Research data](https://www.zillow.com/research/data/) and [city ZORI CSV](https://files.zillowstatic.com/research/public_csvs/zori/City_zori_uc_sfrcondomfr_sm_month.csv).
-- [CollegeFootballData](https://collegefootballdata.com/) and its [records endpoint](https://api.collegefootballdata.com/records).
-- Python, pandas, NumPy, Altair, scikit-learn, Google Colab, and Quarto. ChatGPT helped draft and update this report from my notebook. I will review the writing and make sure I understand the analysis.
+This analysis was done using Python, pandas, NumPy, Altair, scikit-learn, in Google Colab, and published using Quarto, with raw data from the Zillow Research team and CollegeFootballData. ChatGPT was used to help with my code.
