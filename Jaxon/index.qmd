@@ -2,6 +2,12 @@
 title: "Does a change in the fast-food to full-service restaurant ratio predict rent growth?"
 subtitle: "Restaurant mix and rent in California and U.S. counties, 2016–2025"
 author: "Jaxon Bruzgul"
+# Loads Vega so the county scatter plots are interactive (hover to see each county).
+include-in-header:
+  text: |
+    <script src="https://cdn.jsdelivr.net/npm/vega@6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@6.4.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@7"></script>
 ---
 
 ## Summary
@@ -25,7 +31,11 @@ The two are matched by county. I started with the **31 California counties** tha
 
 ## Does the restaurant shift line up with rent growth?
 
-![Each point is a California county. Left: rent growth over the same years as the restaurant change. Right: rent growth over the following five years. Amber triangles are college-town counties; the dashed line is the best straight-line fit.](figures/ca-ratio-vs-rent.png){fig-alt="Two scatter plots of 31 California counties. The left shows a weak downward trend; the right shows a flat trend line with points scattered widely."}
+{{< include figures/_ca-ratio-vs-rent.qmd >}}
+
+::: {.figure-caption}
+Each point is a California county; hover over one to see its name and values. Left: rent growth over the same years as the restaurant change. Right: rent growth over the following five years. Amber triangles are college-town counties; the dashed line is the best straight-line fit.
+:::
 
 Fast food did gain ground: the ratio rose in 24 of 31 California counties. But that shift doesn't line up with rent. Over the same years (left), counties that moved toward fast food had slightly *lower* rent growth. Over the next five years (right), the line is flat, with a correlation of 0.00. Counties with almost no restaurant change include both the fastest-growing rents (over 40%) and the slowest (around 10%).
 
@@ -41,11 +51,19 @@ For 2020–2025, the ratio change alone missed by **11.1 points**, compared with
 
 First, I checked whether restaurants and rent move together across the country at all. These two charts use the 488 U.S. counties with rent data back to 2016, and compare restaurant changes with rent growth over the same years.
 
-![Each point is a U.S. county. The ratio change from 2016 to 2020 is on the horizontal axis and rent growth over the same years is on the vertical axis.](figures/us-ratio-vs-rent.png){fig-alt="Scatter plot of 488 U.S. counties forming a round cloud with no visible trend. The fitted line is almost flat, with a correlation of minus 0.02."}
+{{< include figures/_us-ratio-vs-rent.qmd >}}
+
+::: {.figure-caption}
+Each point is a U.S. county; hover over one to see its name and values. The ratio change from 2016 to 2020 is on the horizontal axis and rent growth over the same years is on the vertical axis.
+:::
 
 The counties form a shapeless cloud, and the fitted line is flat (correlation −0.02). Counties that shifted toward fast food saw the same range of rent growth as counties that shifted away from it.
 
-![The same counties, now using the change in the number of fast-food restaurants alone, ignoring sit-down restaurants.](figures/us-ffgrowth-vs-rent.png){fig-alt="Scatter plot of 488 U.S. counties. The fitted line rises slightly, but the points are widely scattered, with a correlation of 0.08."}
+{{< include figures/_us-ffgrowth-vs-rent.qmd >}}
+
+::: {.figure-caption}
+The same counties, now using the change in the number of fast-food restaurants alone, ignoring sit-down restaurants. Hover over a point to see the county.
+:::
 
 Counting only fast-food restaurants doesn't help much either. The line tilts slightly upward, but the correlation is just 0.08, so fast-food growth explains less than 1% of the differences in rent growth between counties.
 
