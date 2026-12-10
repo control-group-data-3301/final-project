@@ -112,7 +112,7 @@ This chart is crucial to understand the analysis. Rent grew 8-10% annually in th
 
 ## Methods
 
-1. Temporal partition. We trained models on the years 2016-2022 (91 town-years) and tested models on 2023-2024 (30 town-years). A useful model would be able to forecast rent in the future; therefore, we set aside the 2023-2024 data as test data to prevent models from learning from the data.
+1. Temporal partition. We trained models on the years 2016-2022 (91 town-years) and tested models on 2023-2024 (30 town-years). A useful model would be able to forecast rent in the future; therefore, we set aside the 2023-2024 data as test data to prevent models from learning from the test data.
 
 2. Benchmark definition. A prediction of 5.9% average rent growth for training rows across all towns will be used as a baseline. To be useful, models must outperform this prediction.
 
@@ -128,7 +128,7 @@ Prior to modeling, features were rescaled to ensure that percentages would be as
 
 ## Evaluation
 
-We use Root Mean Squared Error (RMSE) to represent expected error, in percentage points, of rent growth. An RMSE of 3 points indicates that if actual rent growth was 4%, the model prediction was likely between 1% and 7%. Lower values of RMSE are better. In our test set, we convert this to errors in predicted rent in dollars per month.
+We use Root Mean Squared Error (RMSE) to represent the expected error, in percentage points, of rent growth. An RMSE of 3 points indicates that if actual rent growth was 4%, the model prediction was likely between 1% and 7%. Lower values of RMSE are better. In our test set, we convert this to errors in predicted rent in dollars per month.
 
 Within the training years, nothing clearly beat the baseline.
 
@@ -164,8 +164,6 @@ Prediction error for the 30 test town-years (for 2023 and 2024 growth to predict
 1. The combined model slightly improved the initial benchmark, although the baseline prediction itself was outdated. The tuned k-Nearest Neighbors model was 2.96 percentage points off (around \$67 a month) from actual average rent growth, whereas the baseline mean predicted actual rent growth with an error of 3.48 percentage points (\$90). The baseline predicts rent growth of 5.9% annually, when in fact actual average rent growth was 2.6% during the test years. As a result, models that forecast lower levels of growth will likely be more accurate.
 
 2. Rent history had the most signal of any feature. Models including only rent history had the lowest error of 2.04 percentage points (about \$44 a month) and outperformed models including all features. Models including only college costs and housing features performed worst with an error of 4.71 percentage points. Historically, in calm years, rent increases track most closely with previous years’ increases rather than fluctuations in college costs or the local restaurant industry.
-
-3. Just to clarify one detail. In the summary comparison of the notebook, the "Linear Regression" score (4.59) was derived using only restaurant ratio features within chronological cross-validation folds. This score was then compared to both baseline and kNN scores, which were obtained using random folds. Evaluating all of these models on random folds results in a score of 3.93 for linear regression and 4.89 for kNN on chronological folds. These corrected values have now been included in the tables above.
 
 ## Limitations
 
