@@ -1,0 +1,21 @@
+{
+  "n_rows": 121,
+  "n_towns": 15,
+  "year_min": 2016,
+  "year_max": 2024,
+  "n_train": 91,
+  "n_test": 30,
+  "train_target_mean": 5.8788,
+  "test_target_mean": 2.5798,
+  "rows_per_town_min": 5,
+  "rows_per_town_max": 9,
+  "corr_rent": -0.3732,
+  "corr_rent_growth": 0.3722,
+  "corr_cost_burden": -0.082,
+  "corr_beds_per_100": 0.0005,
+  "corr_enroll_growth": 0.1283,
+  "corr_ff_to_fs_ratio": 0.2436,
+  "tuned_k_random_cv": 9,
+  "tuned_knn_random_cv_rmse": 4.0985,
+  "tuned_k_chron_cv": 9
+}
