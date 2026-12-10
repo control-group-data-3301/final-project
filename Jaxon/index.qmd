@@ -1,5 +1,5 @@
 ---
-title: "Does a change in the fast-food to full-service restaurant ratio predict rent growth?"
+title: "Does a change in the fast-food-to-full-service restaurant ratio predict rent growth?"
 subtitle: "Restaurant mix and rent in California and U.S. counties, 2016–2025"
 author: "Jaxon Bruzgul"
 # Loads Vega so the county scatter plots are interactive (hover to see each county).
@@ -13,73 +13,73 @@ include-in-header:
 ## Summary
 
 ::: {.finding-panel}
-**Short answer: no.** A county's shift toward fast food between 2016 and 2020 did not help predict how fast its rent grew over the next five years. In California and across the U.S., a model using the restaurant ratio did slightly *worse* than simply guessing that every county's rent grows at the average rate.
+The short answer is no. A county’s shift toward more fast food options between 2016 and 2020 does not predict its five-year average rent growth. In fact, throughout the United States, including California, predictions based on county restaurant mix produced poorer results than simply guessing that each county’s rent would increase at the average national rate.
 :::
 
 ## The idea
 
-Restaurants react quickly to who lives in an area. More sit-down restaurants might mean residents with more money to spend, while more fast food might mean more students and budget-conscious residents. If restaurants change *before* rents do, a county's restaurant mix could be an early warning sign of rising rent.
+Changes in area restaurants can reflect variations in population demographics. While more fast-food options can reflect a population of students and/or low-income residents, more sit-down dining options can represent a population with more disposable income. If restaurant types shift prior to a change in rent, changes in restaurant composition would help identify upcoming rent hikes in a given area.
 
-I measured restaurant mix as the number of **fast-food restaurants for every full-service (sit-down) restaurant**, and asked whether the *change* in that ratio from 2016 to 2020 predicts **rent growth from 2020 to 2025**. Because the rent growth comes after the restaurant change, this is a real test of prediction.
+I computed the fast food to full-service restaurant ratio in various counties to determine if changes to this ratio between 2016 and 2020 forecasted the county’s average rent growth from 2020 to 2025. Because the timeframe of predicted rent growth is after that of the restaurant change, this represents a true predictive test.
 
 ## The data
 
 - **Restaurants:** the [USDA Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/) counts fast-food and full-service restaurants in every county for 2016 and 2020.
 - **Rent:** the [Zillow Observed Rent Index](https://www.zillow.com/research/data/) measures typical asking rent in dollars per month.
 
-The two are matched by county. I started with the **31 California counties** that have complete data, 13 of which contain a major college town. Because 31 is a small sample, I then repeated the test on **568 U.S. counties**. More detail is in the [data notes](data/README.md).
+The two variables are compared by county. I first assessed 31 counties in California, 13 of which contain large universities. Due to the small sample size, I also performed this test on 568 counties throughout the U.S. Data specifics can be found in the [data notes](data/README.md).
 
 ## Does the restaurant shift line up with rent growth?
 
 {{< include figures/_ca-ratio-vs-rent.qmd >}}
 
 ::: {.figure-caption}
-Each point is a California county; hover over one to see its name and values. Left: rent growth over the same years as the restaurant change. Right: rent growth over the following five years. Amber triangles are college-town counties; the dashed line is the best straight-line fit.
+Each point is a California county; hover to reveal its name and values. Left: Rent growth over the same interval as the change in restaurant ratio. Right: Rent growth over the next five years. County contains a large university (Amber triangle). The dashed line is the best straight-line fit.
 :::
 
-Fast food did gain ground: the ratio rose in 24 of 31 California counties. But that shift doesn't line up with rent. Over the same years (left), counties that moved toward fast food had slightly *lower* rent growth. Over the next five years (right), the line is flat, with a correlation of 0.00. Counties with almost no restaurant change include both the fastest-growing rents (over 40%) and the slowest (around 10%).
+The number of fast food restaurants increased in 24 of 31 California counties. However, the change did not correspond to rent growth. Left: During the period fast food options increased, rent growth slowed slightly. Right: Fast food option increases were associated with a correlation of 0.00 for rent growth over the next five years. Meanwhile, counties with essentially no change in restaurant ratios experienced some of the highest and lowest rent increases (over 40% and approximately 10%, respectively).
 
 ## Can it beat a simple guess?
 
-To judge a predictor, I compared it with a **baseline**: predict that every county's rent grows at the average rate. I measured accuracy with **RMSE**, the typical size of a prediction's miss in percentage points. Lower is better. For California I used *leave-one-out cross-validation*: each county is predicted by a model trained on the other 30, so no county helps predict itself.
+I developed a baseline prediction where rent in each county would grow at the national average rate to evaluate the prediction models. Accuracy of each model was measured by RMSE in percentage points, where lower RMSE is preferable. Using leave-one-out cross-validation for California, counties were modeled using predictions from the other 30 counties.
 
-![Prediction error for each model. The grey bar and dashed amber line are the baseline; bars to the left of the line beat it.](figures/ca-model-errors.png){fig-alt="Two bar charts. The ratio-change-only model is slightly worse than the baseline in both periods; models using college-county status and the 2016 ratio are better."}
+![Grey bar and dashed amber line represent the baseline prediction. Model predictions on the left of the baseline prediction are more accurate.](figures/ca-model-errors.png){fig-alt="Two bar charts. The ratio-change-only model is slightly worse than the baseline in both periods; models using college-county status and the 2016 ratio are better."}
 
-For 2020–2025, the ratio change alone missed by **11.1 points**, compared with **10.8** for the baseline guess, so it made predictions worse. What did help was *what kind of county it is*: knowing whether a county hosts a major university, and its restaurant mix in 2016, lowered the error to 9.7 points.
+For 2020-2025, using the ratio change in fast food restaurants yielded a prediction error of 11.1 points. Guessing the national average rate of growth yielded a prediction error of 10.8 points. Knowing whether the county hosts a major university and the county’s restaurant mix in 2016 reduced the prediction error to 9.7 points.
 
 ## Does it hold nationwide?
 
-First, I checked whether restaurants and rent move together across the country at all. These two charts use the 488 U.S. counties with rent data back to 2016, and compare restaurant changes with rent growth over the same years.
+First, I examined whether there is any correlation between changes in county restaurant offerings and county rent growth across the country. These two charts display the relationship between the 488 U.S. counties with rental data beginning in 2016 and county rent changes during that same period.
 
 {{< include figures/_us-ratio-vs-rent.qmd >}}
 
 ::: {.figure-caption}
-Each point is a U.S. county; hover over one to see its name and values. The ratio change from 2016 to 2020 is on the horizontal axis and rent growth over the same years is on the vertical axis.
+Each point is a U.S. county; hover to see name and values. The horizontal axis represents the change in restaurant ratio from 2016 to 2020, and the vertical axis represents rent change during that same period.
 :::
 
-The counties form a shapeless cloud, and the fitted line is flat (correlation −0.02). Counties that shifted toward fast food saw the same range of rent growth as counties that shifted away from it.
+The counties form an unorganized cloud on the chart, and the correlation is -0.02. Therefore, counties that experienced growth in fast food restaurants did not experience different changes in rent compared to counties that experienced growth in sit-down restaurants.
 
 {{< include figures/_us-ffgrowth-vs-rent.qmd >}}
 
 ::: {.figure-caption}
-The same counties, now using the change in the number of fast-food restaurants alone, ignoring sit-down restaurants. Hover over a point to see the county.
+The same counties, this time only considering change in the number of fast food restaurants, ignoring sit-down restaurants. Hover over a point to reveal the county.
 :::
 
-Counting only fast-food restaurants doesn't help much either. The line tilts slightly upward, but the correlation is just 0.08, so fast-food growth explains less than 1% of the differences in rent growth between counties.
+Once again, counting only fast food restaurants is not instructive. The line tilts upwards slightly; however, the correlation is only 0.08, indicating that growth in fast food explains less than 1% of the variation in rent changes across counties.
 
-Next, I tested prediction directly on the full set of 568 counties with 2020–2025 rent data.
+After that, I made a direct prediction of the average annual rent growth from 2020 to 2025 across all 568 counties.
 
-![Test-set error for predicting 2020–2025 rent growth in 114 U.S. counties the models had not seen.](figures/us-model-errors.png){fig-alt="Bar chart. The two restaurant-only models are slightly worse than the baseline; the two models using state are slightly better."}
+![Test set prediction error of rent growth from 2020 to 2025 across 114 U.S. counties.](figures/us-model-errors.png){fig-alt="Bar chart. The two restaurant-only models are slightly worse than the baseline; the two models using state are slightly better."}
 
-Across the U.S., I trained the models on 454 counties and tested them on 114 they had never seen. The restaurant-only models missed by **8.60 points**, against **8.53** for the baseline. The best model ignored restaurants and used only the county's **state** (8.44), and adding restaurant data to state didn't improve it.
+Models were trained using 454 counties and tested on the remaining 114 counties. Models using only county restaurants had a prediction error of 8.60 points compared to 8.53 for the baseline model. Adding county restaurant data to county state data did not improve model prediction, which was most successful using county state data only with a prediction error of 8.44 points.
 
 ## What this means
 
-In every test, the restaurant ratio failed to beat a simple average. Where a county is and what kind of place it is told us more about rent growth than how its restaurants changed. This is a prediction result, not proof that restaurants and rent are unrelated.
+Overall, county restaurant ratio models did not perform as well as the baseline models. County rent changes are more accurately predicted using county location and classification rather than county restaurant statistics. These results should not be interpreted as proving a lack of a relationship between restaurant options in a county and average county rent.
 
-**Limitations.** Counties are large and mix very different neighborhoods, so changes near a campus could be drowned out. The restaurant data has only two snapshots, and 2020 was the start of COVID-19, which hit sit-down restaurants and rents in unusual ways. The California sample is small.
+**Limitations.** Counties consist of a large geographic area and have many different types of neighborhoods. Therefore, changes in rent near a campus may be masked. There are only two snapshots in the restaurant data. Additionally, 2020 was the first year of the COVID-19 pandemic, which dramatically impacted the sit-down restaurant industry and average county rents. This analysis is limited by the small size of the California sample.
 
-**Next steps (proposed).** Test the idea at a finer scale, such as ZIP codes near campuses, and combine the more promising signals (college-town status, region and past rent growth) into one model.
+**Proposed Next Steps:** Perform analysis at the ZIP code level using ZIP codes that contain universities and create a model combining the best variables (university ZIP code, region, and previous rent increase).
 
 ## Sources and tools
 
@@ -87,3 +87,4 @@ In every test, the restaurant ratio failed to beat a simple average. Where a cou
 - [Analysis notebook](code/Take_out_vs_Sit_Down.ipynb), [report script](scripts/analyze.py) that reproduces these numbers and figures, [data notes](data/README.md) and [model scores](data/model_scores_ca.csv).
 - Python, pandas, scikit-learn, Altair, Google Colab and Quarto.
 - **AI disclosure:** Claude (Anthropic) helped write this report and the report script from the author's notebook, and checked the numbers against the notebook's outputs. The author should review the results and adapt this disclosure to course requirements.
+
