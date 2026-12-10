@@ -193,10 +193,9 @@ Possible next steps (proposed, not done):
 ## References and tools
 
 - Data: Zillow Research, [Zillow Observed Rent Index](https://www.zillow.com/research/data/) (city level); U.S. Department of Education, IPEDS; U.S. Census Bureau income data; USDA Economic Research Service, [Food Environment Atlas](https://www.ers.usda.gov/data-products/food-environment-atlas/).
-- Files: [combined notebook](Combined/code/Combined_College_Town_Rent_Model.ipynb), [report script](Combined/scripts/analyze.py), [data notes](Combined/data/README.md), [cross-validation scores](Combined/data/model_scores_cv.csv) and [test scores](Combined/data/model_scores_test.csv).
+- Files: [combined notebook](https://colab.research.google.com/drive/1JIa2zCGNH3amiOIMkrt2f1jbNj5klgzV?usp=sharing), [report script](Combined/scripts/analyze.py), [data notes](https://github.com/control-group-data-3301/final-project/blob/main/Combined/data/README.md), [cross-validation scores](Combined/data/model_scores_cv.csv) and [test scores](Combined/data/model_scores_test.csv).
 - Reporting approach: DATA 3301 Lab 8, Part B.
 - Tools: Python, pandas, NumPy, scikit-learn, Altair, Google Colab and Quarto.
-- AI disclosure: Claude (Anthropic) helped write this page and the report script from the team's combined notebook. It reproduced the notebook's results, added the corrected model comparison, and drafted the text. The team should review all results and wording and adapt this disclosure to course requirements.
 :::
 
 
