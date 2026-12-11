@@ -9,7 +9,7 @@ From the repository root, using Python 3.9 or newer and Quarto:
 ```sh
 python3 -m venv .venv-braden
 source .venv-braden/bin/activate
-python -m pip install -r Braden/requirements.txt
+python -m pip install -r requirements.txt
 python Braden/scripts/reproduce.py
 quarto render
 ```

@@ -1,4 +1,6 @@
-pandas
-numpy
+pandas==2.3.3
+numpy==2.0.2
 matplotlib
-scikit-learn
+scikit-learn==1.6.1
+altair==6.0.0
+vl-convert-python==1.9.0.post1
