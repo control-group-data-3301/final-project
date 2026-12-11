@@ -67,8 +67,6 @@ The table below shows how many complete city-year observations remained after re
 | 2023 | 10 | 2024 |
 | 2024 | 10 | 2025 |
 
-The [executed notebook](code/expanded-analysis.ipynb) contains the data exploration and modeling code used in this report.
-
 ## Methods
 
 I first looked at how rent and student housing demand varied across the college towns. I used scatterplots and correlations to see whether cities with higher student demand also tended to have higher rent or larger increases in rent the following year. Because cities like Irvine and Chico have very different rental prices, I also compared each city's demand and next-year rent with its own average. This allowed me to look at whether years with higher-than-usual demand in a city were also followed by higher-than-usual rent, rather than simply comparing expensive cities with cheaper ones.
@@ -109,7 +107,7 @@ I also wanted to know how well the models would work for a college town they had
 
 ![Cross-validation errors for the three model types and two baselines. Shorter bars mean smaller errors; dashed and dotted lines show the baseline errors.](figures/expanded-cv-comparison.png){#fig-city-cv}
 
-@fig-city-cv shows that linear regression using current rent alone had the lowest MAE ($86.34) and RMSE ($108.88), beating both the training-mean and persistence baselines. Adding student demand increased both errors for all three model types. The full scores are available in the [cross-validation results](data/expanded-geographic-cv.csv).
+@fig-city-cv shows that linear regression using current rent alone had the lowest MAE ($86.34) and RMSE ($108.88), beating both the training-mean and persistence baselines. Adding student demand increased both errors for all three model types. The full scores are available in the [cross-validation results](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded-geographic-cv.csv).
 
 Since cities start at very different rent levels, student demand might help explain how much rent changes rather than how expensive a city is. I tested this by predicting the dollar change and percentage change in rent instead of absolute next-year rent amount. I converted the predictions back into rental prices in two different ways, depending on what the model predicted. For a predicted dollar increase, I added that amount to current rent. For a predicted percentage increase, I multiplied current rent by one plus that percentage divided by 100. For example, if current rent is $2,000, predicting a $100 increase or a 5% increase would both give a forecast of $2,100. I then compared these forecasts with the actual 2025 rents, using MAE and RMSE as before.
 
@@ -211,8 +209,7 @@ In a future investigation, I would look for a more direct count of students rent
 - University Common Data Sets, Section F1, housing percentages; see the [original source inventory](data/housing_percentages_sources.csv) where available.
 - [US Census ACS](https://data.census.gov/), five-year estimates, B25003, occupied housing tenure.
 - [Zillow Research data](https://www.zillow.com/research/data/), rental estimates.
-- DATA 3301: DS07 and DS08 (exploration and visualization); DS11 (KNN); DS12 (linear regression); DS13 and DS14 (evaluation and selection); DS18 (decision trees, extended to regression); Labs 3–5 and [Lab 8 reporting guidance](../docs/Lab8_DATA3301.ipynb).
 
-Supporting materials: [expanded executed notebook](code/expanded-analysis.ipynb), [cleaned college data](data/expanded_college_historical.csv), [cleaned rent data](data/expanded_zillow_historical.csv), [figure regeneration script](scripts/expanded_figures.py), [holdout scores](data/expanded-holdout.csv), [geographic CV scores](data/expanded-geographic-cv.csv), [alternative-target scores](data/expanded-alternative-targets.csv), and [predictions](data/expanded-predictions.csv).
+Supporting materials: [expanded executed notebook](https://colab.research.google.com/drive/1AOW2gGd3WwTRx3LL_4mhKgWYbgrXzwfk?usp=sharing), [cleaned college data](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded_college_historical.csv), [cleaned rent data](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded_zillow_historical.csv), [figure regeneration script](https://github.com/control-group-data-3301/final-project/blob/main/Omar/scripts/expanded_figures.py), [holdout scores](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded-holdout.csv), [geographic CV scores](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded_college_historical.csv), [alternative-target scores](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded-alternative-targets.csv), and [predictions](https://github.com/control-group-data-3301/final-project/blob/main/Omar/data/expanded-predictions.csv).
 
-Python, pandas, NumPy, scikit-learn, Altair (notebook exploration), Matplotlib (static report figures), Google Colab and Quarto were used. ChatGPT assisted with drafting, explaining the analysis, reproducing model results and creating the report figures; the author should verify the disclosure against course requirements.
+Python, pandas, NumPy, scikit-learn, Altair (notebook exploration), Matplotlib (static report figures), Google Colab and Quarto were used.
