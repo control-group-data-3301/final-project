@@ -43,7 +43,33 @@ MemberName/
 
 The team uses Zillow rental estimates, federal higher education and Census data, university Common Data Sets, the USDA Food Environment Atlas, and college football records. Each report documents its own sources, preparation steps, model evaluation, findings and limitations. Methods and time windows differ by question.
 
+## Project Code
 
+The submission includes the original Python notebooks, and scripts that regenerate results from saved datasets.
+
+### Source files and inputs
+
+| Area | File | Purpose |
+|---|---|---|
+| Omar | [expanded_figures.py](Omar/scripts/expanded_figures.py), [report_comparison_figures.py](Omar/scripts/report_comparison_figures.py) | The first joins `expanded_college_historical.csv` and `expanded_zillow_historical.csv` in `Omar/data/`, fits the rent models, and exports scores, predictions, and charts. The second makes the report's comparison charts from those exports. |
+| Omar | [expanded-analysis.ipynb](Omar/code/expanded-analysis.ipynb) | The ten-city modeling notebook. Run it from the first cell in Colab and upload the two expanded CSVs under the names `college_town_cleaned_historical.csv` and `zillow_cleaned_historical.csv` when prompted. |
+| Omar | [student_demand_ratio.py](Omar/scripts/student_demand_ratio.py), [rent_prices.py](Omar/scripts/rent_prices.py), [historical-analysis.ipynb](Omar/code/historical-analysis.ipynb) | The two scripts prepare enrollment, housing, and Zillow rent inputs for the original five-city analysis. Run both before opening the notebook in Colab, then upload their two cleaned CSVs. The scripts expect local IPEDS ZIPs for 2021–2024 under `datasets/<year>/` and the city ZORI CSV under `datasets/`. Those raw files are missing from the repository. |
+| Jaxon | [analyze.py](Jaxon/scripts/analyze.py), [Take_out_vs_Sit_Down.ipynb](Jaxon/code/Take_out_vs_Sit_Down.ipynb) | The script reruns the California and 488-county analyses and writes model scores and charts from the saved county tables. The original notebook downloads the USDA Food Environment Atlas and Zillow county rent data, joins them by county FIPS, and fits the original models. The [data notes](Jaxon/data/README.md) explain why the original 568-county comparison is available only as saved scores when using the supplied tables. |
+| Braden | [reproduce.py](Braden/scripts/reproduce.py), [football-rent-notebook.ipynb](Braden/code/football-rent-notebook.ipynb) | The script recreates the model results, tables, and charts from `Braden/data/football_rent_analysis.csv`. The original Colab notebook collects and joins football records and rent data. Its Drive setup, 2015–2025 football JSON inputs, and Zillow snapshot requirements are documented in [Braden's README](Braden/README.md). |
+| Combined | [analyze.py](Combined/scripts/analyze.py), [Combined_College_Town_Rent_Model.ipynb](Combined/code/Combined_College_Town_Rent_Model.ipynb) | The script reads `Combined/data/town_years.csv` and regenerates homepage model scores, summaries, and charts. The notebook builds the town-year table using Zillow, USDA, and embedded campus and income data. The [data notes](Combined/data/README.md) explain how the saved modeling table was recovered from notebook output. The nested `Combined/Combined/` copy is outside the run order. |
+
+### Run order and dependencies
+
+```bash
+python -m pip install -r requirements.txt
+python Omar/scripts/expanded_figures.py
+python Omar/scripts/report_comparison_figures.py
+python Jaxon/scripts/analyze.py
+python Braden/scripts/reproduce.py
+python Combined/scripts/analyze.py
+```
+
+Run the notebooks from the first cell in Jupyter or Colab, using Colab for the upload and Drive workflows.
 
 ## Getting started
 
@@ -76,12 +102,7 @@ To build the static site:
 quarto render
 ```
 
-This static site is in `_site/`. Python is only needed to regenerate code outputs, not to render the current reports. For example,
-
-```bash
-python -m pip install -r requirements.txt
-python Omar/scripts/analyze.py
-```
+This static site is in `_site/`. See [PROJECT CODE](#project-code) for the Python commands to regenerate analysis outputs before rendering.
 
 ## Publishing
 
